@@ -1,39 +1,13 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { PortalChrome } from "../components/PortalChrome";
+import { companies } from "./empresas";
 
 export const metadata: Metadata = {
   title: "Experiência Profissional | Fábio Teraoka",
   description: "Trajetória de Fábio Teraoka por empresa: engenharia e manutenção, qualidade e aeronavegabilidade/CAMO, materiais e Supply Chain, processos e gestão.",
 };
 
-type CareerItem = {
-  period: string;
-  role: string;
-  company: string;
-  detail: string;
-  mark: string;
-  logo?: string;
-  logoAlt?: string;
-};
-
-const career: CareerItem[] = [
-  { period: "Jul/2026 — atual", role: "Gerente de Qualidade e Processos", company: "Impacto Aviation", detail: "Contexto: operação aeronáutica que exige conformidade contínua. Intervenção: gestão da qualidade e de processos, com foco em compliance, auditoria, documentação técnica e melhoria dos controles. Resultado: qualidade tratada como sistema, não como inspeção no fim do processo.", mark: "IA", logo: "https://impactoaviation.com/images/logo/logo-dark.png", logoAlt: "Logotipo Impacto Aviation" },
-  { period: "Jan/2025 — Mar/2026", role: "Material Logistics Manager", company: "SAS · Smart Airport Systems", detail: "Contexto: equipamentos de apoio de solo distribuídos por cerca de 22 bases no Brasil, com estoque sem controle de entrada e saída, sem localização, inventário caótico e compras emergenciais repetidas, com equipe pequena. Intervenção: criar controle e rastreabilidade dos materiais nas bases, organizar o estoque e estabilizar o abastecimento. Resultado: processo mais previsível, custos identificáveis e queda das emergências — controle primeiro, mesmo trocando o pneu com o carro andando.", mark: "SAS", logo: "https://solarimpulse.com/files/companies/logo/2019-11-01-114646/logoSmartAirportSystems.jpg", logoAlt: "Logotipo Smart Airport Systems" },
-  { period: "Jul/2023 — Nov/2024", role: "Gerente de Suprimentos", company: "Helipark", detail: "Contexto: manutenção de helicópteros com sistema em implantação, estoque sem controle e localização definidos e importação sem processo estruturado. Intervenção: organizar compras nacionais e internacionais, estoque, logística e parâmetros de mínimo e máximo, coordenando equipe enxuta. Resultado: suprimentos com processo, em vez de reação a cada falta de material.", mark: "H", logo: "https://abraphe.org.br/12seminario/assets/img/helipark.png", logoAlt: "Logotipo Helipark — Carapicuíba/SP" },
-  { period: "Jul/2022 — Jul/2023", role: "Gestor de Suprimentos", company: "VOAR · Táxi Aéreo", detail: "Contexto: táxi aéreo com estoque sem controle e localização, importação sem processo e ausência de mínimo e máximo. Intervenção: estruturar aquisição, recebimento, armazenagem, controle e distribuição, com equipe dividida entre compras nacionais e internacionais, estoque e logística. Resultado: abastecimento organizado para sustentar a operação, com menos compra emergencial.", mark: "VOAR", logo: "https://www.google.com/s2/favicons?domain=voar.aero&sz=128", logoAlt: "Logotipo VOAR Aviation" },
-  { period: "Mar/2022 — Jul/2022", role: "Aeronavegabilidade", company: "SkyOn Aeroengineering", detail: "Consultoria técnica em aeronavegabilidade continuada (CAMO): conformidade, documentação técnica e suporte à decisão de engenharia, no padrão de rigor de quem responde pelo registro.", mark: "SKY", logo: "https://www.google.com/s2/favicons?domain=skyon.com.co&sz=128", logoAlt: "Logotipo SkyOn Aeroengineering" },
-  { period: "Ago/2021 — Dez/2021", role: "Aeronavegabilidade", company: "PCA Airworthiness", detail: "Processos de aeronavegabilidade e documentação técnica: controle de registros, requisitos e conformidade regulatória.", mark: "PCA", logo: "https://www.google.com/s2/favicons?domain=pcairworthiness.com&sz=128", logoAlt: "Logotipo PCA Airworthiness" },
-  { period: "Ago/2020 — Jul/2021", role: "Perito Judicial", company: "Justiça Federal", detail: "Análises e avaliações técnicas em perícias judiciais aeronáuticas — o rigor analítico de quem precisa sustentar cada conclusão com evidência.", mark: "JF" },
-  { period: "Jun/2018 — Mar/2020", role: "Gerente de Engenharia", company: "Connect Cargo Linhas Aéreas", detail: "Contexto: companhia cargueira em homologação, sem setores nem processos de controle técnico. Intervenção: criar do zero os setores, métodos e processos de engenharia e controle técnico. Resultado: estrutura técnica montada para a operação nascer com controle, não para corrigir depois.", mark: "CC", logo: "https://www.google.com/s2/favicons?domain=connect-cargo.com&sz=128", logoAlt: "Logotipo Connect Cargo Linhas Aéreas — go above" },
-  { period: "Fev/2012 — Fev/2018", role: "Engenheiro de Planejamento", company: "Líder Signature", detail: "Contexto: manutenção de helicópteros e aviões com paradas sem cronograma nem material garantido. Intervenção: levantamento de materiais por tarefa, mão de obra, orçamento e tempo estimado de cada parada. Resultado: parada planejada com material, custo e prazo conhecidos antes de a aeronave entrar no hangar.", mark: "LÍDER", logo: "https://thumb.wikimedia.org/wikipedia/en/thumb/3/34/L%C3%ADder_Avia%C3%A7%C3%A3o_logo.jpg/250px-L%C3%ADder_Avia%C3%A7%C3%A3o_logo.jpg", logoAlt: "Logotipo Líder Aviação" },
-  { period: "Ago/2010 — Set/2011", role: "Gerente Geral de Engenharia", company: "TAM Linhas Aéreas (hoje LATAM)", detail: "Gestão geral de engenharia em companhia aérea de grande porte: coordenação das atividades técnicas, planejamento e controle de manutenção.", mark: "TAM", logo: "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/e8/TAM_Airlines_Logo.svg/250px-TAM_Airlines_Logo.svg.png", logoAlt: "Logotipo TAM Linhas Aéreas, 2008 a 2016" },
-  { period: "1999 — 2010", role: "Superintendente Técnico de Engenharia", company: "Pantanal Linhas Aéreas", detail: "Contexto: companhia regional sem controle técnico, manuais recusados pela autoridade, sem sistema, estoque ou setores estruturados. Intervenção: criação do CTM, da engenharia, de suprimentos, da qualidade e dos manuais. Resultado: a base técnica e de conformidade sobre a qual a operação pôde crescer — o caso mais completo da trajetória.", mark: "P", logo: "https://static.wikia.nocookie.net/logopedia/images/c/c4/Pantanal_Linhas_A%C3%A9reas_1993.png/revision/latest?cb=20260119013120", logoAlt: "Logotipo Pantanal Linhas Aéreas, duas setas" },
-  { period: "1998 — 1999", role: "Consultor de Engenharia", company: "Vórtice Consultoria Aeronáutica", detail: "Consultoria e implantação de sistemas de controle de manutenção para operadores aeronáuticos.", mark: "V" },
-  { period: "1996 — 1997", role: "Projetista Mecânico", company: "Dataregis S.A.", detail: "Desenvolvimento de projetos mecânicos em AutoCAD.", mark: "D", logo: "https://www.google.com/s2/favicons?domain=dataregis.com.br&sz=128", logoAlt: "Logotipo Dataregis" },
-  { period: "1992 — 1995", role: "Técnico de Planejamento", company: "VASP", detail: "Controle técnico de manutenção, com foco em Boletins de Serviço.", mark: "VASP", logo: "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/98/VASP_logo_%281985-2001%29_%28horizontal%29.svg/250px-VASP_logo_%281985-2001%29_%28horizontal%29.svg.png", logoAlt: "Logotipo VASP tradicional, 1985 a 2001" },
-  { period: "1992", role: "Técnico Mecânico", company: "Metalúrgica Brasitalia", detail: "Atuação técnica em processos de fabricação.", mark: "B" },
-];
 
 
 const education = [
@@ -78,7 +52,7 @@ export default function Engineering() {
         <div className="career-intro">
           <div className="section-kicker">EXPERIÊNCIA PROFISSIONAL</div>
           <h1>Engenharia, qualidade, materiais <em>e gestão.</em></h1>
-          <p className="site-page-lead">Trajetória iniciada em 1992 e construída na combinação que é o diferencial: engenharia e manutenção, qualidade e aeronavegabilidade/CAMO, materiais e Supply Chain, processos e gestão. O fio condutor é um só — entrar em operação desorganizada, criar controle e processo, reduzir emergência e custo. Cada empresa abaixo está contada como caso: contexto, intervenção e resultado.</p>
+          <p className="site-page-lead">Trajetória iniciada em 1992 e construída na combinação que é o diferencial: engenharia e manutenção, qualidade e aeronavegabilidade/CAMO, materiais e Supply Chain, processos e gestão. O fio condutor é um só — entrar em operação desorganizada, criar controle e processo, reduzir emergência e custo. Cada empresa abaixo está contada como caso — contexto, intervenção e resultado — e tem página própria com o detalhamento completo.</p>
           <div className="career-stats">
             <div><strong>1992</strong><span>INÍCIO DA TRAJETÓRIA</span></div>
             <div><strong>4 frentes</strong><span>ENGENHARIA · QUALIDADE/CAMO · MATERIAIS · GESTÃO</span></div>
@@ -95,7 +69,7 @@ export default function Engineering() {
                 <p>Da base técnica à liderança de engenharia e materiais, até a gestão da qualidade e processos. Números de cada caso entram só depois de conferidos.</p>
               </div>
               <div className="career-timeline">
-                {career.map((item, index) => (
+                {companies.map((item, index) => (
                   <article className="career-item" key={item.period + item.company}>
                     <div className="career-timeline-rail">
                       <span>{String(index + 1).padStart(2, "0")}</span>
@@ -109,6 +83,7 @@ export default function Engineering() {
                         <h3>{item.role}</h3>
                         <strong>{item.company}</strong>
                         <p>{item.detail}</p>
+                        <Link className="company-more-link" href={`/engenharia/${item.slug}`}>Ver página da empresa →</Link>
                       </div>
                     </div>
                   </article>

@@ -491,3 +491,23 @@
 @media(prefers-reduced-motion:reduce){
  .project-link-button,.project-detail-actions .project-detail-primary,.project-detail-actions .project-detail-secondary{transition:none}
 }
+
+/* Company pages linked from Engenharia */
+.company-more-link{display:inline-flex;margin-top:10px;color:var(--blue2);font-size:11px;font-weight:600}
+.company-more-link:hover{color:#d5effc}
+.company-hero{display:grid;grid-template-columns:180px minmax(0,1fr);gap:26px;align-items:start;padding:28px;border:1px solid rgba(120,184,220,.14);border-radius:10px;background:rgba(255,255,255,.018);margin-bottom:22px}
+.company-hero-logo{width:180px;height:120px;display:grid;place-items:center;overflow:hidden;border:1px solid rgba(120,184,220,.12);border-radius:8px;background:#f6f8fa;color:#21384a;font:700 22px var(--display);letter-spacing:-.04em;text-align:center}
+.company-hero-logo img{display:block;max-width:88%;max-height:88px;width:auto;height:auto;object-fit:contain}
+.company-hero h1{margin:6px 0 4px}
+.company-role{font:600 15px var(--display);color:#dbe6ec;margin:0 0 10px}
+.company-areas{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}
+.company-areas span{font-size:10px;color:#a9bac5;border:1px solid rgba(120,184,220,.2);border-radius:999px;padding:5px 10px}
+.company-sections{display:flex;flex-direction:column;gap:18px}
+.company-text{font-size:13px;line-height:1.85;color:#9fb0ba;margin:0}
+.company-list{margin:0;padding-left:18px;display:flex;flex-direction:column;gap:9px}
+.company-list li{font-size:13px;line-height:1.75;color:#9fb0ba}
+.company-note{font-size:11px;line-height:1.7;color:#718b9b;margin:14px 0 0}
+.company-nav{display:flex;justify-content:space-between;gap:16px;margin-top:28px;font-size:12px}
+.company-nav a{color:var(--blue2)}
+.company-nav a:hover{color:#d5effc}
+@media(max-width:700px){.company-hero{grid-template-columns:1fr}.company-hero-logo{width:150px;height:96px}.company-nav{flex-direction:column;gap:10px}}
