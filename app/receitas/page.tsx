@@ -21,13 +21,14 @@ export default function Recipes() {
           <div className="portal-page-grid">
             <div className="portal-primary-column">
               <header className="portal-page-intro"><div className="section-kicker">EXPERIMENTOS / COZINHA</div><h1>Cozinha & <em>receitas.</em></h1><p className="site-page-lead">Um caderno de formulações e preparos. Cada ficha terá ingredientes em gramas, rendimento, processo e status de teste. Não classificamos como aprovada uma receita cuja execução não foi confirmada.</p></header>
+              <article className="site-page-card" style={{ marginTop: 42 }}><small>FERRAMENTA · BALANCEAMENTO</small><h2>Calculadora de balanceamento de gelato</h2><p>Formule gelato e sorvete em gramas, com e sem açúcar: PAC, POD, sólidos, SNGL e estimativa de congelamento a −12/−14/−18 °C, com coeficientes editáveis e fonte declarada de cada ingrediente.</p><a href="/receitas/balanceamento-gelato">Abrir a calculadora ↗</a></article>
               <div className="site-page-grid">{items.map(([title, description, status]) => <article className="site-page-card" key={title}><small>{status}</small><h2>{title}</h2><p>{description}</p></article>)}</div>
             </div>
             <aside className="portal-aside">
               <section className="portal-aside-card"><span className="profile-index">CADERNO</span><strong className="portal-aside-stat">10</strong><h2>Preparos e famílias</h2><p>Testados em casa, fila de quero fazer com medidas precisas e famílias de variantes em teste, cada um marcado pelo seu estágio real.</p></section>
               <section className="portal-aside-card"><span className="profile-index">FICHA TÉCNICA</span><div className="portal-aside-list"><span>Ingredientes em gramas</span><span>Rendimento final</span><span>Etapas e tempos</span><span>Conservação</span><span>Status de validação</span></div></section>
               <section className="portal-aside-card"><span className="profile-index">VALIDAÇÃO</span><h2>Teste antes de aprovar</h2><p>Uma formulação discutida ou estimada não será tratada como receita testada. Resultado, rendimento e ajustes precisam ser confirmados.</p></section>
-              <section className="portal-aside-card"><span className="profile-index">NAVEGAÇÃO</span><div className="portal-aside-nav"><a href="/ideias">Ideias e experimentos ↗</a><a href="/pesquisas">Estudos e métodos ↗</a></div></section>
+              <section className="portal-aside-card"><span className="profile-index">NAVEGAÇÃO</span><div className="portal-aside-nav"><a href="/receitas/balanceamento-gelato">Balanceamento de gelato ↗</a><a href="/ideias">Ideias e experimentos ↗</a><a href="/pesquisas">Estudos e métodos ↗</a></div></section>
             </aside>
           </div>
         </section>

@@ -1,0 +1,239 @@
+"use client";
+import { useMemo, useRef, useState } from "react";
+import styles from "./gelato.module.css";
+
+type Ingredient = { id: string; n: string; fat: number; sol: number; msnf: number; sug: number; pac: number; pod: number; salt?: number; src: string; sugar?: number };
+type Style = { n: string; fat: [number, number]; sug: [number, number]; msnf: [number, number]; sol: [number, number]; pac: [number, number]; pod: [number, number]; note: string };
+type Row = { uid: number; id: string; g: number };
+
+const INITIAL_DB: Ingredient[] = [
+{id:'leite',n:'Leite integral 3%',fat:3,sol:12.4,msnf:8.7,sug:4.8,pac:4.8,pod:0.8,salt:8.7,src:'Literatura — lactose 4,8%; PAC só da lactose, sais na curva'},
+{id:'leiteDesn',n:'Leite desnatado',fat:0.2,sol:9.3,msnf:9.1,sug:5,pac:5,pod:0.8,salt:9.1,src:'Literatura — composição típica'},
+{id:'creme17',n:'Creme de leite 17%',fat:17,sol:24.5,msnf:7.5,sug:4.1,pac:4.1,pod:0.7,salt:7.5,src:'Estimativa pela fase não gordurosa do leite'},
+{id:'creme35',n:'Creme 35% / nata',fat:35,sol:40.9,msnf:5.9,sug:3.2,pac:3.2,pod:0.5,salt:5.9,src:'Estimativa pela fase não gordurosa do leite'},
+{id:'poDesn',n:'Leite em pó desnatado',fat:0.8,sol:97,msnf:95.3,sug:51,pac:51,pod:8.2,salt:95.3,src:'Literatura — lactose ~51%, proteína ~36%; confirmar rótulo'},
+{id:'poInt',n:'Leite em pó integral',fat:26.8,sol:97.8,msnf:71,sug:38,pac:38,pod:6.1,salt:71,src:'Literatura — lactose ~38%; confirmar rótulo'},
+{id:'acucar',n:'Açúcar (sacarose)',fat:0,sol:100,msnf:0,sug:100,pac:100,pod:100,src:'Referência PAC/POD = 100',sugar:1},
+{id:'dextrose',n:'Dextrose monohidratada (comercial)',fat:0,sol:91,msnf:0,sug:91,pac:173,pod:64,src:'Literatura — seca PAC 190/POD 70; como pesada ~91% sólidos',sugar:1},
+{id:'dextroseAnidra',n:'Dextrose anidra',fat:0,sol:100,msnf:0,sug:100,pac:190,pod:70,src:'Literatura — massa molar 180,2; POD tabelas 70–75',sugar:1},
+{id:'glicose42',n:'Glicose 42DE em pó (95% sólidos)',fat:0,sol:95,msnf:0,sug:95,pac:76,pod:46,src:'Literatura — seca PAC ~80/POD ~48; xarope exige outro valor',sugar:1},
+{id:'malto10',n:'Maltodextrina DE10',fat:0,sol:95,msnf:0,sug:95,pac:18,pod:10,src:'Literatura — PAC seco ~19; POD varia ~5–11',sugar:1},
+{id:'malto18',n:'Maltodextrina DE18',fat:0,sol:95,msnf:0,sug:95,pac:33,pod:12,src:'Literatura — PAC seco ~34; POD tabelas ~12–21',sugar:1},
+{id:'mel',n:'Mel',fat:0,sol:82,msnf:0,sug:78,pac:142,pod:91,src:'Calculado do perfil médio de açúcares; card divergia PAC ~110',sugar:1},
+{id:'condensado',n:'Leite condensado',fat:8.5,sol:72,msnf:20,sug:66,pac:66,pod:57,salt:20,src:'Card — açúcar 55–56% + lactose 10–12%; confirmar rótulo',sugar:1},
+{id:'eritritol',n:'Eritritol',fat:0,sol:100,msnf:0,sug:0,pac:280,pod:65,src:'Literatura — PAC teórico 280; POD 60–70; cristaliza em dose alta'},
+{id:'stevia',n:'Stevia Reb A 97%',fat:0,sol:100,msnf:0,sug:0,pac:0,pod:20000,src:'Literatura — 200–300× sacarose; adotado limite conservador 200×'},
+{id:'inulina',n:'Inulina nativa (DP médio ~10–12)',fat:0,sol:95,msnf:0,sug:0,pac:18,pod:10,src:'Estimativa — PAC por DP; POD ~10; grau muda muito'},
+{id:'polidextrose',n:'Polidextrose',fat:0,sol:96,msnf:0,sug:0,pac:17,pod:5,src:'Estimativa — MW médio ~2000; POD fontes 5–15'},
+{id:'fibraMilho',n:'Fibra solúvel de milho / dextrina resistente',fat:0,sol:95,msnf:0,sug:0,pac:25,pod:10,src:'Estimativa — Mn/DP varia; POD ~10–15'},
+{id:'iogurte',n:'Iogurte grego caseiro',fat:5,sol:18,msnf:13,sug:4,pac:4,pod:0.6,salt:13,src:'Estimativa — depende da drenagem'},
+{id:'soroPo',n:'Soro de leite em pó (doce)',fat:1.2,sol:96.5,msnf:0,sug:72,pac:72,pod:11.5,salt:96.5,src:'Literatura — lactose ~72%; não é SNGL de leite'},
+{id:'whey',n:'Whey protein (genérico)',fat:1,sol:95,msnf:0,sug:5,pac:5,pod:0.8,salt:10,src:'Estimativa — WPC/WPI e lactose dependem do rótulo'},
+{id:'gema',n:'Gema de ovo',fat:27,sol:50,msnf:0,sug:0,pac:0,pod:0,src:'Literatura — composição típica'},
+{id:'cacau',n:'Cacau 100%',fat:11,sol:95,msnf:0,sug:0,pac:0,pod:0,src:'Estimativa — gordura depende do cacau'},
+{id:'polpa',n:'Polpa de fruta (genérica)',fat:0,sol:12,msnf:0,sug:10,pac:12,pod:11,src:'Estimativa — varia por fruta e Brix'},
+{id:'guar',n:'Goma guar',fat:0,sol:100,msnf:0,sug:0,pac:0,pod:0,src:'Card — 2–3 g/L'},
+{id:'xantana',n:'Goma xantana',fat:0,sol:100,msnf:0,sug:0,pac:0,pod:0,src:'Card — 1–2 g/L'},
+{id:'liga',n:'Liga neutra / estabilizante',fat:0,sol:100,msnf:0,sug:0,pac:0,pod:0,src:'Card — composição e dosagem variam'},
+{id:'agua',n:'Água',fat:0,sol:0,msnf:0,sug:0,pac:0,pod:0,src:'—'},
+{id:'sal',n:'Sal',fat:0,sol:100,msnf:0,sug:0,pac:1170,pod:0,src:'Teórico com dissociação; tabelas práticas podem usar ~585'},
+{id:'baunilha',n:'Baunilha (pasta/extrato)',fat:0,sol:30,msnf:0,sug:10,pac:10,pod:10,src:'Estimativa — confirmar produto'}];
+const STYLES: Record<string, Style> = {
+ gelato:{n:'Gelato (card 06/02/2025)',fat:[5,8],sug:[16,22],msnf:[9,12],sol:[38,44],pac:[240,280],pod:[130,180],note:'Gordura 5–8%, açúcar 16–22%, SNGL 9–12%, sólidos 38–44%, PAC 240–280, POD 130–180.'},
+ gelato1012:{n:'Gelato gordura 10–12% (alvo do Fabio)',fat:[10,12],sug:[16,22],msnf:[9,12],sol:[38,44],pac:[240,280],pod:[130,180],note:'Mesmas faixas do gelato, gordura no alvo 10–12% pedido numa etapa dos estudos.'},
+ sorvete:{n:'Sorvete (card 06/02/2025)',fat:[10,16],sug:[14,18],msnf:[9,12],sol:[36,42],pac:[210,260],pod:[100,150],note:'Gordura 10–16%, açúcar 14–18%, SNGL 9–12%, sólidos 36–42%, PAC 210–260, POD 100–150.'},
+ sorbet:{n:'Sorbet (card + literatura)',fat:[0,1],sug:[20,30],msnf:[0,2],sol:[30,35],pac:[220,340],pod:[200,270],note:'Card: PAC 220–260/POD 240–270. Literatura diverge: PAC até 280–340 conforme temperatura; POD 200–260.'},
+ eos3:{n:'EOS3 / freezer caseiro (card)',fat:[6,8],sug:[14,22],msnf:[9,12],sol:[35,40],pac:[240,280],pod:[130,180],note:'Gordura 6–8%, sólidos 35–40%, proteína 3–4% (card). PAC/POD na escala sacarose=100.'},
+ gelatoLit:{n:'Gelato (referência literatura)',fat:[6,10],sug:[16,22],msnf:[8,11],sol:[32,42],pac:[220,300],pod:[140,200],note:'Síntese Carpigiani/escolas: gordura 6–10%, açúcares 16–22%, SNGL 8–11%, sólidos 32–42%; PAC/POD variam com temperatura e fonte.'},
+ zero:{n:'Sem açúcar (referência gelato)',fat:[5,12],sug:[0,8],msnf:[9,14],sol:[35,44],pac:[240,280],pod:[130,180],note:'Sem faixa própria nos cards. Açúcares aqui = lactose/fruta residual, não açúcar adicionado.'}};
+const PRESETS: Record<string, [string, number][]> = {
+ 'Base gelato 942 g (card)':[['leite',500],['creme17',150],['acucar',100],['dextrose',80],['poDesn',60],['guar',2],['agua',50]],
+ 'Base sem açúcar c/ fibras 1103 g (card)':[['leite',620],['creme35',160],['poInt',70],['inulina',80],['polidextrose',60],['fibraMilho',40],['eritritol',70],['stevia',0.15],['guar',2],['xantana',1.2]],
+ 'Baunilha zero EOS3 1151 g (card)':[['leiteDesn',750],['creme35',80],['inulina',90],['polidextrose',70],['poDesn',60],['eritritol',90],['stevia',0.12],['guar',1.8],['xantana',1.2],['baunilha',8]],
+ 'Base fit baunilha 1040 g (card)':[['leite',650],['iogurte',250],['poDesn',40],['eritritol',35],['dextrose',20],['glicose42',20],['inulina',15],['liga',4],['baunilha',5],['sal',1]]};
+const SUCROSE_FPD: [number, number][] = [[0,0],[3,.18],[6,.35],[9,.53],[12,.72],[15,.90],[18,1.08],[21,1.27],[24,1.47],[27,1.67],[30,1.88],[33,2.09],[36,2.32],[39,2.43],[42,2.66],[45,2.89],[48,3.13],[51,3.36],[54,3.60],[57,3.72],[60,3.85],[63,4.10],[66,4.33],[69,4.54],[72,4.77],[75,5.01],[78,5.26],[81,5.52],[84,5.79],[87,6.06],[90,6.34],[93,6.63],[96,6.93],[99,7.23],[102,7.55],[105,7.86],[108,8.19],[111,8.52],[114,8.86],[117,8.86],[120,8.92],[150,11.3],[180,13.68]];
+
+const fmt = (v: number, d = 1) => v.toLocaleString("pt-BR", { minimumFractionDigits: d, maximumFractionDigits: d });
+const label = (s: string) => s.replace(/ \(card[^)]*\)/g, "").replace(/^Card/, "Estudos próprios").replace(/dos cards/g, "dos estudos").replace(/nos cards/g, "nos estudos").replace(/do card/g, "do estudo").replace(/Card:/g, "Estudo:");
+
+function sucroseFPD(x: number): number {
+  if (x <= 0) return 0;
+  for (let i = 1; i < SUCROSE_FPD.length; i++) {
+    const [a, fa] = SUCROSE_FPD[i - 1], [b, fb] = SUCROSE_FPD[i];
+    if (x <= b) return fa + (fb - fa) * (x - a) / (b - a);
+  }
+  const [a, fa] = SUCROSE_FPD[SUCROSE_FPD.length - 2], [b, fb] = SUCROSE_FPD[SUCROSE_FPD.length - 1];
+  return fb + (fb - fa) / (b - a) * (x - b);
+}
+function cls(v: number, [a, b]: [number, number], s: typeof styles) {
+  if (v >= a && v <= b) return s.ok;
+  const m = (b - a) * 0.25 || 1;
+  return v >= a - m && v <= b + m ? s.warn : s.bad;
+}
+
+export default function GelatoCalculator() {
+  const uidRef = useRef(100);
+  const mk = (pairs: [string, number][]): Row[] => pairs.map(([id, g]) => ({ uid: uidRef.current++, id, g }));
+  const [db, setDb] = useState<Ingredient[]>(INITIAL_DB);
+  const [recipe, setRecipe] = useState<Row[]>(() => mk(PRESETS[Object.keys(PRESETS)[0]]));
+  const [styleKey, setStyleKey] = useState("gelato");
+  const [zero, setZero] = useState(false);
+  const [addId, setAddId] = useState(INITIAL_DB[0].id);
+  const [convG, setConvG] = useState(180);
+  const [convOut, setConvOut] = useState("");
+  const [copied, setCopied] = useState(false);
+  const byId = (id: string) => db.find((d) => d.id === id) as Ingredient;
+
+  const c = useMemo(() => {
+    const total = recipe.reduce((s, r) => s + r.g, 0);
+    const kg = total / 1000 || 1;
+    const sum = (f: (d: Ingredient) => number) => recipe.reduce((s, r) => s + r.g * f(byId(r.id)) / 100, 0);
+    return { total, fat: sum((d) => d.fat) / kg / 10, sol: sum((d) => d.sol) / kg / 10, msnf: sum((d) => d.msnf) / kg / 10,
+      sug: sum((d) => d.sug) / kg / 10, pac: sum((d) => d.pac) / kg, pod: sum((d) => d.pod) / kg,
+      water: 100 - sum((d) => d.sol) / kg / 10, salt: sum((d) => d.salt || 0) / kg / 10 };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [recipe, db]);
+
+  const fr = useMemo(() => {
+    const se = c.pac / 10, w = Math.max(c.water, 1);
+    const fpd = (f: number) => sucroseFPD(se * 100 / (w * (1 - f))) + c.salt * 2.37 / (w * (1 - f));
+    const frozenAt = (t: number) => {
+      if (fpd(0) >= -t) return 0;
+      let lo = 0, hi = 0.98;
+      for (let i = 0; i < 50; i++) { const mid = (lo + hi) / 2; if (fpd(mid) < -t) lo = mid; else hi = mid; }
+      return (lo + hi) / 2 * 100;
+    };
+    return { initial: -fpd(0), f12: frozenAt(-12), f14: frozenAt(-14), f18: frozenAt(-18) };
+  }, [c]);
+
+  const st = STYLES[styleKey];
+  const sugarItems = recipe.filter((r) => byId(r.id).sugar && r.g > 0).map((r) => byId(r.id).n);
+  const eritG = recipe.filter((r) => r.id === "eritritol").reduce((a, r) => a + r.g, 0) / (c.total / 1000 || 1);
+  const warns: string[] = [];
+  if (zero) warns.push(sugarItems.length ? "Modo sem açúcar: ainda há açúcar adicionado em " + sugarItems.join(", ") + "." : "Modo sem açúcar: nenhum açúcar adicionado. A lactose do leite continua contando nos açúcares.");
+  if (eritG > 80) warns.push("Eritritol " + fmt(eritG, 0) + " g/kg: risco de cristalização; o PAC 280 pode superestimar a maciez.");
+  if (c.msnf * 0.545 / Math.max(c.water, 1) * 100 > 10) warns.push("Lactose estimada acima de 10% da água: risco de arenosidade.");
+
+  const metrics: [string, string, string?][] = [
+    ["Peso total", fmt(c.total, 0) + " g"], ["Gordura", fmt(c.fat) + "%", cls(c.fat, st.fat, styles)],
+    ["Sólidos totais", fmt(c.sol) + "%", cls(c.sol, st.sol, styles)], ["SNGL / MSNF", fmt(c.msnf) + "%", cls(c.msnf, st.msnf, styles)],
+    ["Açúcares totais", fmt(c.sug) + "%", cls(c.sug, st.sug, styles)], ["Água", fmt(c.water) + "%"],
+    ["PAC", fmt(c.pac, 0), cls(c.pac, st.pac, styles)], ["POD", fmt(c.pod, 0), cls(c.pod, st.pod, styles)],
+    ["Início de congelamento est.", fmt(fr.initial) + " °C"], ["Água congelada a −12 °C", fmt(fr.f12, 0) + "%"],
+    ["Água congelada a −14 °C", fmt(fr.f14, 0) + "%"], ["Água congelada a −18 °C", fmt(fr.f18, 0) + "%"],
+  ];
+  const subs: [string, string][] = [
+    ["eritritol", "Segura o PAC com pouco peso; doçura menor e sólidos caem se trocar 1:1."],
+    ["stevia", "Repõe doçura sem peso nem sólidos: sozinha, o gelato congela duro."],
+    ["inulina", "Repõe sólidos e corpo; quase não adoça nem baixa o congelamento."],
+    ["polidextrose", "Repõe sólidos com pouco PAC/POD; confirmar coeficiente."],
+    ["fibraMilho", "Idem polidextrose; confirmar coeficiente."],
+  ];
+
+  const convert = () => {
+    const g = convG || 0, e = byId("eritritol"), s = byId("stevia");
+    const erit = g * 100 / e.pac, podErit = erit * e.pod / 100;
+    const stevia = Math.max(0, g - podErit) * 100 / s.pod;
+    const fibra = Math.max(0, g - erit - stevia) / 0.95;
+    setConvOut("Para substituir " + fmt(g, 0) + " g de açúcar mantendo PAC, POD e sólidos: eritritol " + fmt(erit, 0) +
+      " g (segura o PAC) + stevia Reb A " + fmt(stevia, 2) + " g (completa a doçura) + fibras " + fmt(fibra, 0) +
+      " g (inulina/polidextrose, repõem os sólidos). Conferir paladar e tolerância: eritritol alto pode cristalizar e dar sensação de frescor; stevia em excesso amarga.");
+  };
+  const copy = () => {
+    const text = recipe.map((r) => byId(r.id).n + " " + r.g + " g").join("\n") +
+      "\nTotal " + fmt(c.total, 0) + " g | Gordura " + fmt(c.fat) + "% | Sólidos " + fmt(c.sol) + "% | SNGL " + fmt(c.msnf) + "% | PAC " + fmt(c.pac, 0) + " | POD " + fmt(c.pod, 0);
+    if (navigator.clipboard) navigator.clipboard.writeText(text);
+    setCopied(true);
+  };
+
+  return (
+    <div className={styles.wrap}>
+      <p className={styles.lead}>Escala única adotada: <strong>sacarose PAC = 100 e POD = 100</strong>. PAC é o poder anticongelante e POD, o poder adoçante.
+        PAC/POD da receita = Σ(peso em g × coeficiente ÷ 100) ÷ peso total em kg. Os coeficientes são <strong>editáveis</strong> e cada um declara a fonte:
+        estudos próprios, literatura/tabelas públicas ou estimativa dependente de rótulo. Coeficientes por 100 g <strong>como pesado</strong>, já descontada a água do produto quando conhecida.</p>
+
+      <section className={styles.card}><h2>1. Estilo e fórmula</h2>
+        <div className={styles.row}>
+          <label>Estilo <select value={styleKey} onChange={(e) => setStyleKey(e.target.value)}>
+            {Object.entries(STYLES).map(([k, v]) => <option key={k} value={k}>{label(v.n)}</option>)}
+          </select></label>
+          <label><input type="checkbox" checked={zero} onChange={(e) => { setZero(e.target.checked); if (e.target.checked) setStyleKey("zero"); }} /> Modo sem açúcar</label>
+          <span className={styles.small}>{label(st.note)}</span>
+        </div>
+        <div className={styles.row} style={{ marginTop: 10 }}><span>Fórmulas de referência:</span>
+          {Object.keys(PRESETS).map((k) => <button key={k} onClick={() => setRecipe(mk(PRESETS[k]))}>{label(k)}</button>)}
+        </div>
+        {warns.length > 0 && <p className={styles.warnText}>{warns.join(" ")}</p>}
+        <div className={styles.tableWrap}><table><thead><tr><th>Ingrediente</th><th>Peso (g)</th><th>%</th><th>Contrib. PAC</th><th>Contrib. POD</th><th></th></tr></thead>
+          <tbody>{recipe.map((r) => { const d = byId(r.id); return (
+            <tr key={r.uid}><td>{d.n}{d.sugar ? " ⚠" : ""}</td>
+              <td><input type="number" step="0.01" min="0" defaultValue={r.g}
+                onChange={(e) => setRecipe(recipe.map((x) => x.uid === r.uid ? { ...x, g: parseFloat(e.target.value) || 0 } : x))} /></td>
+              <td>{fmt(c.total ? r.g / c.total * 100 : 0)}%</td>
+              <td>{fmt(r.g * d.pac / 100 / (c.total / 1000 || 1), 0)}</td>
+              <td>{fmt(r.g * d.pod / 100 / (c.total / 1000 || 1), 0)}</td>
+              <td><button aria-label={"Remover " + d.n} onClick={() => setRecipe(recipe.filter((x) => x.uid !== r.uid))}>×</button></td></tr>); })}
+          </tbody></table></div>
+        <div className={styles.row} style={{ marginTop: 10 }}>
+          <select value={addId} onChange={(e) => setAddId(e.target.value)}>{db.map((d) => <option key={d.id} value={d.id}>{d.n}</option>)}</select>
+          <button onClick={() => setRecipe([...recipe, { uid: uidRef.current++, id: addId, g: 0 }])}>Adicionar ingrediente</button>
+          <button onClick={() => { const t = c.total; if (t) setRecipe(recipe.map((r) => ({ ...r, uid: uidRef.current++, g: Math.round(r.g * 1000 / t * 100) / 100 }))); }}>Escalar para 1000 g</button>
+          <button onClick={copy}>{copied ? "Copiado" : "Copiar fórmula"}</button>
+        </div>
+      </section>
+
+      <section className={styles.card}><h2>2. Resultado</h2>
+        <div className={styles.grid}>{metrics.map(([name, value, klass]) => (
+          <div className={styles.metric} key={name}><b className={klass || ""}>{value}</b><span>{name}</span></div>))}</div>
+        <p className={styles.small}>Há faixas dos estudos próprios e uma faixa de referência da literatura/escolas italianas; elas divergem em gordura, sólidos e POD, por isso ficam separadas.
+          Verde = dentro da faixa do estilo; amarelo = perto; vermelho = fora. Sem açúcar não tem faixa própria nos estudos: usa a do gelato só como referência.
+          A estimativa de congelamento usa a curva de sacarose de Goff/Leighton e os sais do leite — aproximação, não promessa de textura.</p>
+      </section>
+
+      <section className={styles.card}><h2>3. Troca sem açúcar — efeito de cada substituição</h2>
+        <p>Quanto de cada substituto equivale, <strong>sozinho</strong>, a 100 g de açúcar (PAC 100, POD 100, sólidos 100 g).
+          Nenhum substituto sozinho repõe os três: por isso a estratégia combina eritritol + stevia + fibras.</p>
+        <div className={styles.tableWrap}><table><thead><tr><th>Substituto</th><th>p/ mesmo PAC</th><th>p/ mesmo POD</th><th>p/ mesmos sólidos</th><th>Leitura</th></tr></thead>
+          <tbody>{subs.map(([id, note]) => { const d = byId(id); const f = (v: number) => v ? fmt(10000 / v, v > 1000 ? 2 : 0) + " g" : "—"; return (
+            <tr key={id}><td>{d.n}</td><td>{f(d.pac)}</td><td>{f(d.pod)}</td><td>{fmt(10000 / d.sol, 0)} g</td><td className={styles.small}>{note}</td></tr>); })}
+          </tbody></table></div>
+        <div className={styles.row} style={{ marginTop: 12 }}>
+          <label>Converter açúcar (g) <input type="number" min="0" step="10" value={convG} onChange={(e) => setConvG(parseFloat(e.target.value) || 0)} /></label>
+          <button onClick={convert}>Sugerir combinação</button>
+        </div>
+        {convOut && <p>{convOut}</p>}
+      </section>
+
+      <section className={styles.card}><h2>4. Tabela de ingredientes e coeficientes</h2>
+        <p className={styles.small}>Edite qualquer coeficiente: o cálculo refaz na hora. “Estudos próprios” = registros e testes do Fabio; “Literatura” = tabela pública ou cálculo por massa molar/composição;
+          “Estimativa” = depende de grau, DP/DE ou rótulo e continua editável.</p>
+        <div className={styles.tableWrap}><table><thead><tr><th>Ingrediente</th><th>Gordura %</th><th>Sólidos %</th><th>SNGL/MSNF %</th><th>Açúcares %</th><th>PAC</th><th>POD</th><th>Fonte</th></tr></thead>
+          <tbody>{db.map((d, i) => (
+            <tr key={d.id}><td>{d.n}</td>
+              {(["fat", "sol", "msnf", "sug", "pac", "pod"] as const).map((k) => (
+                <td key={k}><input type="number" step="any" defaultValue={d[k]}
+                  onChange={(e) => setDb(db.map((x, j) => j === i ? { ...x, [k]: parseFloat(e.target.value) || 0 } : x))} /></td>))}
+              <td className={styles.small}>{label(d.src)}</td></tr>))}
+          </tbody></table></div>
+        <details><summary>Limites conhecidos</summary>
+          <p>As escalas de PAC/POD variam entre fontes (sacarose = 1, = 100, = 1000, % da receita e até PAC como temperatura).
+            Esta página não compara números de escalas diferentes: recalcula tudo numa escala só. A dureza real também depende de overrun, gordura,
+            estabilizante, processo e histórico térmico. Eritritol acima de cerca de 80 g/kg pode cristalizar e deixar de contribuir como PAC 280;
+            lactose alta em relação à água pode dar arenosidade. Coeficientes de fibras e produtos comerciais dependem do rótulo — confira e edite.</p></details>
+        <details><summary>Fontes e divergências</summary>
+          <p className={styles.small}>PAC seco por massa molar: sacarose/lactose 100, dextrose/frutose 190, eritritol 280. A dextrose comercial monohidratada cai para ~173 como pesada.
+            POD é sensorial e diverge: dextrose 70–75 seco, eritritol 60–70, lactose 15–20, stevia Reb A 200–300×.
+            Fibras dependem de DP/Mn: inulina, polidextrose e dextrina resistente não têm coeficiente único sem a ficha do produto.
+            Curva de congelamento: método de Goff (equivalência em sacarose + sais do leite), Universidade de Guelph.</p>
+          <p className={styles.small}>
+            <a href="https://foodscience.uoguelph.ca/sites/default/files/FreezingCurveCalculation.pdf" target="_blank" rel="noreferrer">Goff/Guelph</a>{" · "}
+            <a href="https://formul.io/science/pod-pac-ice-cream-science" target="_blank" rel="noreferrer">Formul.io PAC/POD</a>{" · "}
+            <a href="https://zmrzka.com/en/articles/pac-and-pod-why-ice-cream-is-soft-and-how-sweet-it-tastes" target="_blank" rel="noreferrer">Zmrzka/Goff &amp; Hartel</a>{" · "}
+            <a href="https://nexurgroup.com/en/blog/bilanciamento-gelato/" target="_blank" rel="noreferrer">faixas Carpigiani/Bologna</a>{" · "}
+            <a href="https://www.fda.gov/food/gras-notice-inventory/agency-response-letter-gras-notice-no-grn-000638" target="_blank" rel="noreferrer">FDA Reb A</a>{" · "}
+            <a href="https://www.thinkusadairy.org/products/milk-powders/health-and-nutrition" target="_blank" rel="noreferrer">composição de leites em pó</a>
+          </p></details>
+      </section>
+    </div>
+  );
+}
