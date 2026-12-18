@@ -7,7 +7,7 @@ export const metadata: Metadata = {
   description: "Trajetória profissional de Fábio Teraoka: Engenharia Aeronáutica, Supply Chain e Gestão da Qualidade.",
   openGraph: {
     title: "Fábio Teraoka | Perfil Profissional",
-    description: "Engenharia com visão de gestão. Gestão com profundidade técnica.",
+    description: "O diferencial é a combinação, não um cargo.",
     type: "profile",
   },
 };
@@ -74,7 +74,7 @@ export default function About() {
             <div className="profile-hero-copy">
               <p className="profile-overline">ENGENHARIA · GESTÃO · AVIAÇÃO</p>
               <h1>Fábio Teraoka</h1>
-              <p className="profile-headline">Engenharia com visão de gestão. Gestão com profundidade técnica.</p>
+              <p className="profile-headline">O diferencial é a combinação, não um cargo.</p>
               <p className="profile-subline">Engenheiro Industrial Mecânico · Qualidade · Supply Chain · Engenharia Aeronáutica</p>
               <div className="profile-hero-actions">
                 <a className="profile-action-primary" href="mailto:fteraoka@gmail.com">Contato profissional ↗</a>
@@ -116,7 +116,10 @@ export default function About() {
               <p className="profile-body-copy">
                 Meu interesse profissional está em conectar disciplinas que muitas vezes são tratadas
                 separadamente — engenharia, materiais, qualidade e tecnologia — para construir processos
-                mais consistentes e soluções aplicáveis à realidade da operação.
+                mais consistentes e soluções aplicáveis à realidade da operação. Entro em operação
+                desorganizada, crio controle e processo e reduzo emergência e custo — controle
+                primeiro, mesmo trocando o pneu com o carro andando. Trajetória em casos, sempre
+                no formato contexto, intervenção e resultado.
               </p>
             </section>
 

@@ -1,7 +1,7 @@
 import { PortalChrome } from "../components/PortalChrome";
 
 const items = [
-  ["Iogurte grego caseiro", "Processo de fermentação e dessoragem a partir de leite e iogurte natural.", "PROCESSO CONHECIDO"],
+  ["Iogurte grego caseiro", "Testado em casa: cerca de 3 L de leite com fermento/iogurte natural, fermentação de pelo menos 12 horas e dessoragem até render aproximadamente 1,3 a 1,5 kg de iogurte grego.", "TESTADO EM CASA"],
   ["Cinnamon roll proteico", "Formulação discutida com iogurte grego e whey; execução e resultado precisam ser confirmados.", "RECEITA A VALIDAR"],
   ["Picolé tipo Magnum", "Desenvolvimento de base e cobertura; proporções finais precisam de revisão.", "RECEITA A VALIDAR"],
 ];
