@@ -156,7 +156,7 @@ export const companies: Company[] = [
     company: "Connect Cargo Linhas Aéreas",
     detail: "Companhia cargueira em homologação, sem setores nem processos de controle técnico. Intervenção: criar do zero os setores, métodos e processos de engenharia e controle técnico. Resultado: estrutura técnica montada para a operação nascer com controle, não para corrigir depois.",
     mark: "CC",
-    logo: "https://www.google.com/s2/favicons?domain=connect-cargo.com&sz=128",
+    logo: "/logos/connect-cargo.svg",
     logoAlt: "Logotipo Connect Cargo Linhas Aéreas — go above",
     areas: ["Engenharia", "Controle técnico", "Homologação", "Estruturação de áreas e processos"],
     context: "Companhia cargueira em homologação: a operação ainda estava nascendo e não havia setores nem processos de controle técnico estruturados. É o cenário em que a engenharia precisa ser desenhada junto com a empresa, não adaptada depois.",
