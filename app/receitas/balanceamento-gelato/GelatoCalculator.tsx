@@ -5,6 +5,8 @@ import styles from "./gelato.module.css";
 type Ingredient = { id: string; n: string; fat: number; sol: number; msnf: number; sug: number; pac: number; pod: number; salt?: number; src: string; sugar?: number };
 type Style = { n: string; fat: [number, number]; sug: [number, number]; msnf: [number, number]; sol: [number, number]; pac: [number, number]; pod: [number, number]; note: string };
 type Row = { uid: number; id: string; g: number };
+type Metrics = { total: number; fat: number; sol: number; msnf: number; sug: number; pac: number; pod: number; water: number; salt: number };
+type Proposal = { rows: Row[]; before: Metrics; after: Metrics; warnings: string[] };
 
 const INITIAL_DB: Ingredient[] = [
 {id:'leite',n:'Leite integral 3%',fat:3,sol:12.4,msnf:8.7,sug:4.8,pac:4.8,pod:0.8,salt:8.7,src:'Literatura — lactose 4,8%; PAC só da lactose, sais na curva'},
@@ -72,6 +74,16 @@ function cls(v: number, [a, b]: [number, number], s: typeof styles) {
   return v >= a - m && v <= b + m ? s.warn : s.bad;
 }
 
+function calcMetrics(rows: Row[], db: Ingredient[]): Metrics {
+  const byId = (id: string) => db.find((d) => d.id === id) as Ingredient;
+  const total = rows.reduce((sum, r) => sum + r.g, 0);
+  const kg = total / 1000 || 1;
+  const sum = (f: (d: Ingredient) => number) => rows.reduce((acc, r) => acc + r.g * f(byId(r.id)) / 100, 0);
+  return { total, fat: sum((d) => d.fat) / kg / 10, sol: sum((d) => d.sol) / kg / 10, msnf: sum((d) => d.msnf) / kg / 10,
+    sug: sum((d) => d.sug) / kg / 10, pac: sum((d) => d.pac) / kg, pod: sum((d) => d.pod) / kg,
+    water: 100 - sum((d) => d.sol) / kg / 10, salt: sum((d) => d.salt || 0) / kg / 10 };
+}
+
 export default function GelatoCalculator() {
   const uidRef = useRef(100);
   const mk = (pairs: [string, number][]): Row[] => pairs.map(([id, g]) => ({ uid: uidRef.current++, id, g }));
@@ -83,17 +95,14 @@ export default function GelatoCalculator() {
   const [convG, setConvG] = useState(180);
   const [convOut, setConvOut] = useState("");
   const [copied, setCopied] = useState(false);
+  const [flavorId, setFlavorId] = useState("doceDeLeite");
+  const [flavorG, setFlavorG] = useState(200);
+  const [targetG, setTargetG] = useState(1000);
+  const [proposal, setProposal] = useState<Proposal | null>(null);
+  const [proposalError, setProposalError] = useState("");
   const byId = (id: string) => db.find((d) => d.id === id) as Ingredient;
 
-  const c = useMemo(() => {
-    const total = recipe.reduce((s, r) => s + r.g, 0);
-    const kg = total / 1000 || 1;
-    const sum = (f: (d: Ingredient) => number) => recipe.reduce((s, r) => s + r.g * f(byId(r.id)) / 100, 0);
-    return { total, fat: sum((d) => d.fat) / kg / 10, sol: sum((d) => d.sol) / kg / 10, msnf: sum((d) => d.msnf) / kg / 10,
-      sug: sum((d) => d.sug) / kg / 10, pac: sum((d) => d.pac) / kg, pod: sum((d) => d.pod) / kg,
-      water: 100 - sum((d) => d.sol) / kg / 10, salt: sum((d) => d.salt || 0) / kg / 10 };
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [recipe, db]);
+  const c = useMemo(() => calcMetrics(recipe, db), [recipe, db]);
 
   const fr = useMemo(() => {
     const se = c.pac / 10, w = Math.max(c.water, 1);
@@ -130,6 +139,144 @@ export default function GelatoCalculator() {
     ["polidextrose", "Repõe sólidos com pouco PAC/POD; confirmar coeficiente."],
     ["fibraMilho", "Idem polidextrose; confirmar coeficiente."],
   ];
+
+
+  const calculateProposal = () => {
+    setProposalError("");
+    const target = targetG || 0;
+    const fixedFlavor = flavorG || 0;
+    if (target < 100 || fixedFlavor <= 0 || fixedFlavor >= target) {
+      setProposal(null);
+      setProposalError("Informe peso total de pelo menos 100 g e quantidade do sabor maior que zero e menor que o total.");
+      return;
+    }
+    const boundFrac: Record<string, [number, number]> = {
+      leite: [0, .8], leiteDesn: [0, .8], creme17: [0, .35], creme35: [0, .35], poDesn: [0, .12], poInt: [0, .1],
+      acucar: [0, .22], dextrose: [0, .12], glicose42: [0, .1], malto10: [0, .1], malto18: [0, .1],
+      inulina: [0, .08], polidextrose: [0, .08], fibraMilho: [0, .08], eritritol: [0, .1], stevia: [0, .001],
+      guar: [.001, .003], agua: [0, .35],
+    };
+    const currentMap = new Map<string, number>();
+    recipe.forEach((r) => currentMap.set(r.id, (currentMap.get(r.id) || 0) + r.g));
+    const adjustable = Object.keys(boundFrac).filter((id) => {
+      if (id === flavorId) return false;
+      const d = byId(id);
+      if (zero && d.sugar) return false;
+      if (!zero && (id === "eritritol" || id === "stevia") && !currentMap.has(id)) return false;
+      return true;
+    });
+    const fixedRows: Row[] = [...currentMap.entries()]
+      .filter(([id]) => id !== flavorId && !adjustable.includes(id))
+      .map(([id, g]) => ({ uid: uidRef.current++, id, g }));
+    const fixedTotal = fixedRows.reduce((sum, r) => sum + r.g, 0);
+    const adjustableTarget = target - fixedFlavor - fixedTotal;
+    if (adjustableTarget <= 0) {
+      setProposal(null);
+      setProposalError("Sabor fixo + ingredientes não ajustáveis já atingem ou passam do peso total. Aumente o total ou reduza o sabor.");
+      return;
+    }
+    const amounts: Record<string, number> = {};
+    adjustable.forEach((id) => { amounts[id] = currentMap.get(id) || 0; });
+    const adjustableSum = adjustable.reduce((sum, id) => sum + amounts[id], 0);
+    if (adjustableSum > 0) {
+      adjustable.forEach((id) => { amounts[id] *= adjustableTarget / adjustableSum; });
+    } else {
+      const seed: Record<string, number> = { leite: .55, creme17: .15, acucar: .1, dextrose: .05, poDesn: .05, guar: .002, agua: .098 };
+      adjustable.forEach((id) => { amounts[id] = (seed[id] || 0) * adjustableTarget; });
+    }
+    const bounds: Record<string, [number, number]> = {};
+    adjustable.forEach((id) => {
+      bounds[id] = [boundFrac[id][0] * target, boundFrac[id][1] * target];
+      amounts[id] = Math.min(bounds[id][1], Math.max(bounds[id][0], amounts[id]));
+    });
+    const repairTotal = () => {
+      for (let pass = 0; pass < 20; pass++) {
+        const diff = adjustableTarget - adjustable.reduce((sum, id) => sum + amounts[id], 0);
+        if (Math.abs(diff) < .001) return;
+        let moved = false;
+        for (const id of ["leite", "leiteDesn", "agua", "creme17", "creme35", ...adjustable]) {
+          if (!adjustable.includes(id)) continue;
+          const next = Math.min(bounds[id][1], Math.max(bounds[id][0], amounts[id] + diff));
+          if (Math.abs(next - amounts[id]) > .0001) { amounts[id] = next; moved = true; break; }
+        }
+        if (!moved) return;
+      }
+    };
+    repairTotal();
+    const original = { ...amounts };
+    const metricKeys = ["fat", "sol", "msnf", "sug", "pac", "pod"] as const;
+    const ranges = metricKeys.map((k) => st[k]);
+    const weights = [3, 2, 2, 2, 3, 3];
+    const coeff = (id: string) => {
+      const d = byId(id), kg = target / 1000;
+      return [d.fat / 100 / kg / 10, d.sol / 100 / kg / 10, d.msnf / 100 / kg / 10, d.sug / 100 / kg / 10, d.pac / 100 / kg, d.pod / 100 / kg];
+    };
+    const coeffs: Record<string, number[]> = {};
+    [...adjustable, flavorId, ...fixedRows.map((r) => r.id)].forEach((id) => { coeffs[id] = coeff(id); });
+    const metricVector = [0, 0, 0, 0, 0, 0];
+    const addToVector = (id: string, g: number) => coeffs[id].forEach((v, k) => { metricVector[k] += g * v; });
+    adjustable.forEach((id) => addToVector(id, amounts[id]));
+    addToVector(flavorId, fixedFlavor);
+    fixedRows.forEach((r) => addToVector(r.id, r.g));
+    const objective = (m: number[], trial: Record<string, number>) => {
+      let score = 0;
+      ranges.forEach(([a, b], k) => {
+        const width = b - a || 1;
+        const outside = Math.max(a - m[k], 0, m[k] - b);
+        score += weights[k] * Math.pow(outside / width, 2) * 1000 + .01 * Math.pow((m[k] - (a + b) / 2) / width, 2);
+      });
+      adjustable.forEach((id) => {
+        const penalty = original[id] > 0 ? 2e-6 : 3e-5;
+        score += penalty * Math.pow((trial[id] - original[id]) * 1000 / target, 2);
+      });
+      return score;
+    };
+    for (let iteration = 0; iteration < 180; iteration++) {
+      const currentScore = objective(metricVector, amounts);
+      let bestScore = currentScore;
+      let move: [string, string, number] | null = null;
+      for (const i of adjustable) {
+        for (const j of adjustable) {
+          if (i === j) continue;
+          const maxDelta = Math.min(amounts[j] - bounds[j][0], bounds[i][1] - amounts[i]);
+          if (maxDelta <= 1e-9) continue;
+          const valueAt = (delta: number) => {
+            const m = metricVector.map((v, k) => v + delta * (coeffs[i][k] - coeffs[j][k]));
+            return objective(m, { ...amounts, [i]: amounts[i] + delta, [j]: amounts[j] - delta });
+          };
+          let lo = 0, hi = maxDelta;
+          for (let q = 0; q < 18; q++) {
+            const m1 = lo + (hi - lo) / 3, m2 = hi - (hi - lo) / 3;
+            if (valueAt(m1) < valueAt(m2)) hi = m2; else lo = m1;
+          }
+          const delta = (lo + hi) / 2;
+          const score = valueAt(delta);
+          if (score < bestScore - 1e-10) { bestScore = score; move = [i, j, delta]; }
+        }
+      }
+      if (!move) break;
+      const [i, j, delta] = move;
+      amounts[i] += delta;
+      amounts[j] -= delta;
+      metricVector.forEach((_, k) => { metricVector[k] += delta * (coeffs[i][k] - coeffs[j][k]); });
+    }
+    adjustable.forEach((id) => { amounts[id] = Math.round(amounts[id] * (id === "stevia" ? 100 : 10)) / (id === "stevia" ? 100 : 10); });
+    repairTotal();
+    const rows: Row[] = [
+      { uid: uidRef.current++, id: flavorId, g: Math.round(fixedFlavor * 10) / 10 },
+      ...adjustable.filter((id) => amounts[id] >= .05).map((id) => ({ uid: uidRef.current++, id, g: Math.round(amounts[id] * (id === "stevia" ? 100 : 10)) / (id === "stevia" ? 100 : 10) })),
+      ...fixedRows,
+    ];
+    const after = calcMetrics(rows, db);
+    const labels: Record<string, string> = { fat: "Gordura", sol: "Sólidos", msnf: "SNGL", sug: "Açúcares", pac: "PAC", pod: "POD" };
+    const proposalWarnings: string[] = [];
+    metricKeys.forEach((k) => {
+      const [a, b] = st[k];
+      if (after[k] < a || after[k] > b) proposalWarnings.push(labels[k] + " ficou em " + fmt(after[k], k === "pac" || k === "pod" ? 0 : 1) + ", fora da faixa " + fmt(a, 0) + "–" + fmt(b, 0) + " do estilo.");
+    });
+    if (zero && byId(flavorId).sugar) proposalWarnings.push("O sabor fixado contém açúcar adicionado; no modo sem açúcar ele continua contando como açúcar.");
+    setProposal({ rows, before: c, after, warnings: proposalWarnings });
+  };
 
   const convert = () => {
     const g = convG || 0, e = byId("eritritol"), s = byId("stevia");
@@ -183,7 +330,48 @@ export default function GelatoCalculator() {
         </div>
       </section>
 
-      <section className={styles.card}><h2>2. Resultado</h2>
+
+      <section className={styles.card}><h2>2. Ajuste automático pelo sabor</h2>
+        <p>Fixe o ingrediente de sabor e a quantidade dele. A calculadora propõe ajustes nos demais ingredientes da base
+          para aproximar gordura, sólidos, SNGL, açúcares, PAC e POD das faixas do estilo escolhido, sem mudar a receita até você aplicar.</p>
+        <div className={styles.row}>
+          <label>Sabor fixo <select value={flavorId} onChange={(e) => { setFlavorId(e.target.value); setProposal(null); }}>
+            {db.map((d) => <option key={d.id} value={d.id}>{d.n}</option>)}
+          </select></label>
+          <label>Quantidade do sabor (g) <input type="number" min="0" step="10" value={flavorG}
+            onChange={(e) => { setFlavorG(parseFloat(e.target.value) || 0); setProposal(null); }} /></label>
+          <label>Peso total alvo (g) <input type="number" min="100" step="50" value={targetG}
+            onChange={(e) => { setTargetG(parseFloat(e.target.value) || 0); setProposal(null); }} /></label>
+          <button onClick={calculateProposal}>Calcular proposta</button>
+        </div>
+        {proposalError && <p className={styles.warnText}>{proposalError}</p>}
+        {proposal && <>
+          <p className={styles.small}>Prévia — a receita atual ainda não foi alterada. Ingredientes fora da base ajustável foram mantidos.</p>
+          <div className={styles.tableWrap}><table><thead><tr><th>Ingrediente</th><th>Antes (g)</th><th>Proposta (g)</th><th>Diferença (g)</th></tr></thead>
+            <tbody>{[...new Set([...recipe.map((r) => r.id), ...proposal.rows.map((r) => r.id)])].map((id) => {
+              const before = recipe.filter((r) => r.id === id).reduce((sum, r) => sum + r.g, 0);
+              const after = proposal.rows.filter((r) => r.id === id).reduce((sum, r) => sum + r.g, 0);
+              return <tr key={id}><td>{byId(id).n}{id === flavorId ? " (fixo)" : ""}</td><td>{fmt(before, 1)}</td><td>{fmt(after, 1)}</td><td>{after >= before ? "+" : ""}{fmt(after - before, 1)}</td></tr>;
+            })}</tbody></table></div>
+          <div className={styles.tableWrap}><table><thead><tr><th>Parâmetro</th><th>Antes</th><th>Proposta</th><th>Faixa do estilo</th><th>Situação</th></tr></thead>
+            <tbody>{([["Gordura", "fat", "%"], ["Sólidos", "sol", "%"], ["SNGL", "msnf", "%"], ["Açúcares", "sug", "%"], ["PAC", "pac", ""], ["POD", "pod", ""]] as const).map(([name, k, unit]) => {
+              const [a, b] = st[k];
+              const inside = proposal.after[k] >= a && proposal.after[k] <= b;
+              const digits = k === "pac" || k === "pod" ? 0 : 1;
+              return <tr key={k}><td>{name}</td><td>{fmt(proposal.before[k], digits)}{unit}</td><td>{fmt(proposal.after[k], digits)}{unit}</td>
+                <td>{fmt(a, 0)}–{fmt(b, 0)}{unit}</td><td className={inside ? styles.ok : styles.bad}>{inside ? "Dentro" : "Fora"}</td></tr>;
+            })}</tbody></table></div>
+          {proposal.warnings.length > 0
+            ? <p className={styles.warnText}>Nem tudo fechou: {proposal.warnings.join(" ")}</p>
+            : <p className={styles.ok}>Todas as faixas do estilo fecharam nesta proposta.</p>}
+          <div className={styles.row}>
+            <button onClick={() => { setRecipe(proposal.rows.map((r) => ({ ...r, uid: uidRef.current++ }))); setProposal(null); setCopied(false); }}>Aplicar ajuste</button>
+            <button onClick={() => setProposal(null)}>Descartar proposta</button>
+          </div>
+        </>}
+      </section>
+
+      <section className={styles.card}><h2>3. Resultado</h2>
         <div className={styles.grid}>{metrics.map(([name, value, klass]) => (
           <div className={styles.metric} key={name}><b className={klass || ""}>{value}</b><span>{name}</span></div>))}</div>
         <p className={styles.small}>Há faixas dos estudos próprios e uma faixa de referência da literatura/escolas italianas; elas divergem em gordura, sólidos e POD, por isso ficam separadas.
@@ -191,7 +379,7 @@ export default function GelatoCalculator() {
           A estimativa de congelamento usa a curva de sacarose de Goff/Leighton e os sais do leite — aproximação, não promessa de textura.</p>
       </section>
 
-      <section className={styles.card}><h2>3. Troca sem açúcar — efeito de cada substituição</h2>
+      <section className={styles.card}><h2>4. Troca sem açúcar — efeito de cada substituição</h2>
         <p>Quanto de cada substituto equivale, <strong>sozinho</strong>, a 100 g de açúcar (PAC 100, POD 100, sólidos 100 g).
           Nenhum substituto sozinho repõe os três: por isso a estratégia combina eritritol + stevia + fibras.</p>
         <div className={styles.tableWrap}><table><thead><tr><th>Substituto</th><th>p/ mesmo PAC</th><th>p/ mesmo POD</th><th>p/ mesmos sólidos</th><th>Leitura</th></tr></thead>
@@ -205,7 +393,7 @@ export default function GelatoCalculator() {
         {convOut && <p>{convOut}</p>}
       </section>
 
-      <section className={styles.card}><h2>4. Tabela de ingredientes e coeficientes</h2>
+      <section className={styles.card}><h2>5. Tabela de ingredientes e coeficientes</h2>
         <p className={styles.small}>Edite qualquer coeficiente: o cálculo refaz na hora. “Estudos próprios” = registros e testes do Fabio; “Literatura” = tabela pública ou cálculo por massa molar/composição;
           “Estimativa” = depende de grau, DP/DE ou rótulo e continua editável.</p>
         <div className={styles.tableWrap}><table><thead><tr><th>Ingrediente</th><th>Gordura %</th><th>Sólidos %</th><th>SNGL/MSNF %</th><th>Açúcares %</th><th>PAC</th><th>POD</th><th>Fonte</th></tr></thead>
