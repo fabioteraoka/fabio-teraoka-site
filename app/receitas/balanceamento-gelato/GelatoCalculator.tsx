@@ -351,7 +351,10 @@ export default function GelatoCalculator() {
     const proposalWarnings: string[] = [];
     metricKeys.forEach((k) => {
       const [a, b] = st[k];
-      if (after[k] < a || after[k] > b) proposalWarnings.push(labels[k] + " ficou em " + fmt(after[k], k === "pac" || k === "pod" ? 0 : 1) + ", fora da faixa " + fmt(a, 0) + "–" + fmt(b, 0) + " do estilo.");
+      // Tolerância de arredondamento: valor a centésimos do limite não é "fora"
+      // (ex.: 22,04% exibe 22,0 e não deve gerar aviso contraditório).
+      const tol = k === "pac" || k === "pod" ? 0.5 : 0.05;
+      if (after[k] < a - tol || after[k] > b + tol) proposalWarnings.push(labels[k] + " ficou em " + fmt(after[k], k === "pac" || k === "pod" ? 0 : 1) + ", fora da faixa " + fmt(a, 0) + "–" + fmt(b, 0) + " do estilo.");
     });
     if (zero && byId(flavorId).sugar) proposalWarnings.push("O sabor fixado contém açúcar adicionado; no modo sem açúcar ele continua contando como açúcar.");
     const has = (...ids: string[]) => ids.some((id) => pantry[id] || id === flavorId);
@@ -405,9 +408,15 @@ export default function GelatoCalculator() {
       : items;
     const roundedTotal = cleanItems.reduce((sum, item) => sum + item.g, 0);
     const diff = Math.round((p.after.total - roundedTotal) * 10) / 10;
-    if (cleanItems.length && Math.abs(diff) >= 0.1 && Math.abs(diff) <= 5) {
-      const adjust = cleanItems.find((item) => item.id === "leite" || item.id === "leiteDesn" || item.id === "agua") || cleanItems[0];
-      adjust.g = Math.round((adjust.g + diff) * 10) / 10;
+    // Fecha sempre no peso alvo: a massa dos itens filtrados (pequenos ou
+    // estabilizantes secundários) e do arredondamento prático vai para o
+    // líquido principal, sem teto de diferença — senão a receita pronta
+    // rende menos que o alvo (ex.: 1189 g para alvo de 1200 g).
+    if (cleanItems.length && Math.abs(diff) >= 0.1) {
+      const adjust = cleanItems.find((item) => item.id === "leite" || item.id === "leiteDesn" || item.id === "agua")
+        || cleanItems.reduce((biggest, item) => (item.g > biggest.g ? item : biggest), cleanItems[0]);
+      const next = Math.round((adjust.g + diff) * 10) / 10;
+      if (next > 0) adjust.g = next;
     }
     return cleanItems;
   };
@@ -560,7 +569,8 @@ export default function GelatoCalculator() {
           <div className={styles.tableWrap}><table><thead><tr><th>Parâmetro</th><th>Antes</th><th>Proposta</th><th>Faixa do estilo</th><th>Situação</th></tr></thead>
             <tbody>{([["Gordura", "fat", "%"], ["Sólidos", "sol", "%"], ["SNGL", "msnf", "%"], ["Açúcares", "sug", "%"], ["PAC", "pac", ""], ["POD", "pod", ""]] as const).map(([name, k, unit]) => {
               const [a, b] = st[k];
-              const inside = proposal.after[k] >= a && proposal.after[k] <= b;
+              const tol = k === "pac" || k === "pod" ? 0.5 : 0.05;
+              const inside = proposal.after[k] >= a - tol && proposal.after[k] <= b + tol;
               const digits = k === "pac" || k === "pod" ? 0 : 1;
               return <tr key={k}><td>{name}</td><td>{fmt(proposal.before[k], digits)}{unit}</td><td>{fmt(proposal.after[k], digits)}{unit}</td>
                 <td>{fmt(a, 0)}–{fmt(b, 0)}{unit}</td><td className={inside ? styles.ok : styles.bad}>{inside ? "Dentro" : "Fora"}</td></tr>;
