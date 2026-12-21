@@ -42,19 +42,73 @@ const INITIAL_DB: Ingredient[] = [
 {id:'sal',n:'Sal',fat:0,sol:100,msnf:0,sug:0,pac:1170,pod:0,src:'Teórico com dissociação; tabelas práticas podem usar ~585'},
 {id:'baunilha',n:'Baunilha (pasta/extrato)',fat:0,sol:30,msnf:0,sug:10,pac:10,pod:10,src:'Estimativa — confirmar produto'},
 {id:'cafe',n:'Café solúvel / extrato concentrado',fat:0,sol:95,msnf:0,sug:0,pac:0,pod:0,src:'Estimativa genérica — concentração e sólidos dependem do produto; confirmar rótulo/preparo'},
-{id:'pistache',n:'Pasta de pistache (sem açúcar)',fat:50,sol:97,msnf:0,sug:8,pac:8,pod:1,src:'Estimativa genérica de pasta integral sem açúcar — gordura/açúcar variam muito; confirmar rótulo'}];
-type Flavor = { id: string; n: string; ingredient: string; grams: number; note: string };
+{id:'pistache',n:'Pasta de pistache (sem açúcar)',fat:50,sol:97,msnf:0,sug:8,pac:8,pod:1,src:'Estimativa genérica de pasta integral sem açúcar — gordura/açúcar variam muito; confirmar rótulo'},
+{id:'avela',n:'Pasta de avelã (sem açúcar)',fat:60,sol:97,msnf:0,sug:5,pac:5,pod:1,src:'Estimativa genérica — pasta integral; se for creme de avelã adoçado, açúcar/gordura mudam muito; confirmar rótulo'},
+{id:'matcha',n:'Matcha em pó',fat:5,sol:95,msnf:0,sug:0,pac:0,pod:0,src:'Estimativa genérica — grau e mistura com açúcar variam; confirmar rótulo'},
+{id:'acai',n:'Polpa de açaí (sem açúcar)',fat:5,sol:14,msnf:0,sug:2,pac:3,pod:2,src:'Estimativa genérica — polpa integral sem açúcar; adoçada/xarope exige outro coeficiente; confirmar rótulo/Brix'},
+{id:'cana',n:'Caldo de cana',fat:0,sol:20,msnf:0,sug:18,pac:20,pod:18,src:'Estimativa genérica — Brix do caldo varia; confirmar Brix',sugar:1},
+{id:'coco',n:'Coco ralado seco',fat:65,sol:97,msnf:0,sug:7,pac:7,pod:5,src:'Estimativa genérica — coco seco sem açúcar; adoçado muda açúcar; confirmar rótulo'},
+{id:'amendoim',n:'Pasta de amendoim integral',fat:50,sol:98,msnf:0,sug:4,pac:4,pod:2,src:'Estimativa genérica — integral sem açúcar; confirmar rótulo'},
+{id:'limao',n:'Suco de limão siciliano',fat:0,sol:9,msnf:0,sug:3,pac:5,pod:3,src:'Estimativa genérica — acidez/Brix variam; confirmar no preparo'},
+{id:'chocBranco',n:'Chocolate branco',fat:32,sol:99,msnf:12,sug:55,pac:58,pod:52,salt:12,src:'Estimativa genérica — cacau/leite/açúcar variam por marca; confirmar rótulo',sugar:1},
+{id:'caramelo',n:'Caramelo (molho)',fat:5,sol:75,msnf:5,sug:62,pac:68,pod:58,salt:5,src:'Estimativa genérica — ponto e creme variam; confirmar receita/rótulo',sugar:1}];
+type Flavor = { id: string; n: string; cat: string; ingredient: string; grams: number; variants?: number; note: string };
+// Catálogo extraído dos cards/famílias de sorvete do Cérebro (155 cards, 141 fórmulas, 20 famílias).
+// variants = nº de variantes da família nos cards, quando conhecido. Quantidade inicial é ponto de partida editável.
 const FLAVORS: Flavor[] = [
-  { id:'doce-de-leite', n:'Doce de leite', ingredient:'doceDeLeite', grams:200, note:'Sabor principal também adoça e traz sólidos/gordura.' },
-  { id:'baunilha', n:'Baunilha', ingredient:'baunilha', grams:8, note:'Pouca massa; a base precisa fechar quase tudo.' },
-  { id:'chocolate', n:'Chocolate / cacau', ingredient:'cacau', grams:40, note:'Cacau traz gordura e sólidos, mas não adoça.' },
-  { id:'cafe', n:'Café', ingredient:'cafe', grams:15, note:'Quantidade inicial para café solúvel/extrato concentrado; ajuste pela intensidade.' },
-  { id:'pistache', n:'Pistache', ingredient:'pistache', grams:80, note:'Pasta integral traz bastante gordura; confira se a sua tem açúcar.' },
-  { id:'morango', n:'Morango / fruta', ingredient:'polpa', grams:250, note:'Polpa genérica; fruta e Brix mudam açúcar e água.' },
-  { id:'leite-condensado', n:'Leite condensado', ingredient:'condensado', grams:200, note:'Sabor principal também adoça e traz sólidos/gordura.' },
-  { id:'iogurte', n:'Iogurte grego', ingredient:'iogurte', grams:250, note:'Depende da drenagem do iogurte caseiro.' },
-  { id:'mel', n:'Mel', ingredient:'mel', grams:80, note:'Mel adoça e baixa o congelamento mais que açúcar comum.' },
+  // Clássicos
+  { id:'baunilha', n:'Baunilha', cat:'Clássicos', ingredient:'baunilha', grams:10, variants:18, note:'Maior família dos cards (italiano/argentino/americano/EOS3). Pouca massa; a base fecha quase tudo.' },
+  { id:'chocolate', n:'Chocolate / cacau', cat:'Clássicos', ingredient:'cacau', grams:50, variants:5, note:'Inclui intenso com/sem leite e argentino nos cards. Cacau não adoça.' },
+  { id:'chocolate-branco', n:'Chocolate branco', cat:'Clássicos', ingredient:'chocBranco', grams:120, note:'Card EOS3 creme/chocolate branco. Já traz açúcar e gordura.' },
+  { id:'pistache', n:'Pistache', cat:'Clássicos', ingredient:'pistache', grams:100, variants:6, note:'Pasta integral traz bastante gordura; confira se a sua tem açúcar.' },
+  { id:'doce-de-leite', n:'Doce de leite', cat:'Clássicos', ingredient:'doceDeLeite', grams:240, variants:7, note:'Sabor principal também adoça e traz sólidos/gordura.' },
+  { id:'cafe', n:'Café', cat:'Clássicos', ingredient:'cafe', grams:18, variants:10, note:'Família café/cappuccino dos cards. Ajuste pela intensidade do café usado.' },
+  { id:'cappuccino', n:'Cappuccino', cat:'Clássicos', ingredient:'cafe', grams:15, note:'Subgrupo da família café (inclui versão com doce de leite nos cards).' },
+  { id:'avela', n:'Avelã', cat:'Clássicos', ingredient:'avela', grams:100, variants:2, note:'Cards com e sem gema. Pasta adoçada muda tudo: confira o rótulo.' },
+  { id:'creme-gema', n:'Creme / gema', cat:'Clássicos', ingredient:'gema', grams:80, variants:4, note:'Família creme/pâtissière dos cards.' },
+  { id:'caramelo-salgado', n:'Caramelo salgado', cat:'Clássicos', ingredient:'caramelo', grams:150, note:'Card sobre base pâtissière. Sal a gosto, fora do cálculo fino.' },
+  { id:'matcha', n:'Matcha', cat:'Clássicos', ingredient:'matcha', grams:25, note:'Card matcha 1500 g e limão+matcha nos cards.' },
+  { id:'coco', n:'Coco', cat:'Clássicos', ingredient:'coco', grams:80, note:'Argentino de coco nos cards (80 g na base de 1500 g).' },
+  { id:'amendoim', n:'Amendoim', cat:'Clássicos', ingredient:'amendoim', grams:90, note:'Argentino de amendoim nos cards (90 g na base de 1500 g).' },
+  { id:'mel-nozes', n:'Mel e nozes', cat:'Clássicos', ingredient:'mel', grams:100, note:'Argentino mel+nozes nos cards; nozes picadas entram como inclusão.' },
+  { id:'lavanda-mel', n:'Lavanda com mel', cat:'Clássicos', ingredient:'mel', grams:100, note:'Sabor único dos cards; lavanda é infusão, fora da massa calculada.' },
+  // Frutas e sorbets
+  { id:'morango', n:'Morango', cat:'Frutas e sorbets', ingredient:'polpa', grams:300, variants:4, note:'Polpa genérica; fruta e Brix mudam açúcar e água.' },
+  { id:'manga', n:'Manga', cat:'Frutas e sorbets', ingredient:'polpa', grams:300, variants:4, note:'Polpa genérica; confirme Brix da manga/polpa.' },
+  { id:'limao-siciliano', n:'Limão siciliano', cat:'Frutas e sorbets', ingredient:'limao', grams:90, variants:5, note:'Família limão (e matcha) dos cards; suco ~90 g no argentino.' },
+  { id:'limao-matcha', n:'Limão + matcha', cat:'Frutas e sorbets', ingredient:'limao', grams:80, note:'Híbrido dos cards; matcha ~15–25 g a gosto, ajuste na fórmula.' },
+  { id:'abacaxi', n:'Abacaxi', cat:'Frutas e sorbets', ingredient:'polpa', grams:300, variants:2, note:'Polpa genérica; acidez/Brix variam.' },
+  { id:'acai', n:'Açaí', cat:'Frutas e sorbets', ingredient:'acai', grams:350, variants:2, note:'Polpa sem açúcar estimada; adoçada exige outro coeficiente.' },
+  { id:'maracuja', n:'Maracujá', cat:'Frutas e sorbets', ingredient:'polpa', grams:200, note:'Argentino de maracujá nos cards; polpa genérica, Brix/acidez variam.' },
+  { id:'frutas-vermelhas', n:'Frutas vermelhas', cat:'Frutas e sorbets', ingredient:'polpa', grams:150, note:'Argentino frutas vermelhas 120 g/1500 g nos cards.' },
+  { id:'banana-canela', n:'Banana com canela', cat:'Frutas e sorbets', ingredient:'polpa', grams:150, note:'Argentino banana 100 g + canela nos cards; polpa genérica.' },
+  { id:'laranja-gengibre', n:'Laranja com gengibre', cat:'Frutas e sorbets', ingredient:'polpa', grams:200, note:'Argentino laranja+gengibre nos cards; polpa/suco genérico.' },
+  { id:'pessego', n:'Pêssego', cat:'Frutas e sorbets', ingredient:'polpa', grams:300, note:'Card pêssego com leite condensado; polpa genérica.' },
+  { id:'melona', n:'Melona (melão)', cat:'Frutas e sorbets', ingredient:'polpa', grams:300, note:'Cards melona com leite e sorbet; polpa genérica.' },
+  { id:'groselha', n:'Groselha', cat:'Frutas e sorbets', ingredient:'polpa', grams:200, note:'Cards groselha com leite e sorbet; xarope adoçado muda açúcar.' },
+  { id:'ponkan', n:'Ponkan', cat:'Frutas e sorbets', ingredient:'polpa', grams:250, note:'Cards ponkan sorbet e com leite; polpa/suco genérico.' },
+  { id:'cana', n:'Cana-de-açúcar', cat:'Frutas e sorbets', ingredient:'cana', grams:600, variants:8, note:'Família cana/sorbet de cana. Caldo é a base; Brix manda no açúcar.' },
+  { id:'sorbet-fruta', n:'Sorbet de fruta (genérico)', cat:'Frutas e sorbets', ingredient:'polpa', grams:500, variants:5, note:'Família sorbet de frutas dos cards. Use estilo Sorbet.' },
+  // Bases e estilos
+  { id:'base-neutra', n:'Base neutra / gelato', cat:'Bases e estilos', ingredient:'baunilha', grams:5, variants:8, note:'Bases neutras/caldas-base dos cards, para saborizar depois.' },
+  { id:'leite-condensado', n:'Leite condensado / nata', cat:'Bases e estilos', ingredient:'condensado', grams:240, variants:8, note:'Bases condensado/nata e base argentina dos cards.' },
+  { id:'argentino', n:'Argentino (base + sabor)', cat:'Bases e estilos', ingredient:'condensado', grams:320, variants:7, note:'Sabores sobre a base argentina; troque o sabor principal conforme a adição.' },
+  { id:'soft', n:"Soft estilo McDonald's", cat:'Bases e estilos', ingredient:'condensado', grams:200, variants:5, note:'Família soft dos cards, incl. EOS3 1200 g.' },
+  { id:'brigatta', n:'Brigatta (calda comercial)', cat:'Bases e estilos', ingredient:'baunilha', grams:5, variants:6, note:'Calda comercial + sabor dos cards; PAC da fonte é contraditório, confira.' },
+  { id:'mel', n:'Mel', cat:'Bases e estilos', ingredient:'mel', grams:100, note:'Mel adoça e baixa o congelamento mais que açúcar comum.' },
+  // Fit / sem açúcar
+  { id:'iogurte', n:'Iogurte grego', cat:'Fit / sem açúcar', ingredient:'iogurte', grams:300, variants:16, note:'Família fit/iogurte/whey dos cards. Depende da drenagem.' },
+  { id:'frozen-yogurt', n:'Frozen yogurt zero', cat:'Fit / sem açúcar', ingredient:'iogurte', grams:400, note:'Card frozen yogurt zero. Use modo sem açúcar.' },
+  { id:'whey-baunilha', n:'Whey baunilha zero', cat:'Fit / sem açúcar', ingredient:'whey', grams:60, note:'Cards whey/zero. Use modo sem açúcar e confira o rótulo do whey.' },
+  { id:'chocolate-whey', n:'Chocolate whey fit', cat:'Fit / sem açúcar', ingredient:'cacau', grams:40, note:'Card fit chocolate whey; whey entra pela despensa.' },
+  { id:'cookies-cream', n:'Cookies & cream fit', cat:'Fit / sem açúcar', ingredient:'baunilha', grams:10, note:'Card fit cookies & cream; biscoito é inclusão, fora da massa.' },
+  { id:'baunilha-zero', n:'Baunilha zero / ultra-low', cat:'Fit / sem açúcar', ingredient:'baunilha', grams:10, note:'Cards zero/ultra-low/diet. Use modo sem açúcar.' },
+  // Especiais dos cards
+  { id:'smores', n:"S'mores", cat:'Especiais dos cards', ingredient:'cacau', grams:40, note:'Especial único 1200 g dos cards; marshmallow/biscoito são inclusões.' },
+  { id:'pipoca', n:'Pipoca', cat:'Especiais dos cards', ingredient:'baunilha', grams:5, note:'Cards pipoca Brigatta/EOS3; pipoca é infusão/inclusão.' },
+  { id:'japones', n:'Japonês que não derrete', cat:'Especiais dos cards', ingredient:'baunilha', grams:10, note:'Especial único dos cards (1500 g e EOS3 1200 g).' },
 ];
+const FLAVOR_CATS = [...new Set(FLAVORS.map((f) => f.cat))];
 const PANTRY_IDS = ['leite','leiteDesn','creme17','creme35','poDesn','poInt','acucar','dextrose','dextroseAnidra','glicose42','malto10','malto18','eritritol','stevia','inulina','polidextrose','fibraMilho','soroPo','whey','gema','guar','xantana','liga','agua','sal'];
 const STYLES: Record<string, Style> = {
  gelato:{n:'Gelato (card 06/02/2025)',fat:[5,8],sug:[16,22],msnf:[9,12],sol:[38,44],pac:[240,280],pod:[130,180],note:'Gordura 5–8%, açúcar 16–22%, SNGL 9–12%, sólidos 38–44%, PAC 240–280, POD 130–180.'},
@@ -104,7 +158,7 @@ export default function GelatoCalculator() {
   const mk = (pairs: [string, number][]): Row[] => pairs.map(([id, g]) => ({ uid: uidRef.current++, id, g }));
   const [db, setDb] = useState<Ingredient[]>(INITIAL_DB);
   const [recipe, setRecipe] = useState<Row[]>(() => mk(PRESETS[Object.keys(PRESETS)[0]]));
-  const [styleKey, setStyleKey] = useState("gelato");
+  const [styleKey, setStyleKey] = useState("eos3");
   const [zero, setZero] = useState(false);
   const [addId, setAddId] = useState(INITIAL_DB[0].id);
   const [convG, setConvG] = useState(180);
@@ -114,7 +168,7 @@ export default function GelatoCalculator() {
   const [flavorId, setFlavorId] = useState(FLAVORS[0].ingredient);
   const [flavorG, setFlavorG] = useState(FLAVORS[0].grams);
   const [pantry, setPantry] = useState<Record<string, boolean>>(() => Object.fromEntries(PANTRY_IDS.map((id) => [id, true])));
-  const [targetG, setTargetG] = useState(1000);
+  const [targetG, setTargetG] = useState(1200);
   const [proposal, setProposal] = useState<Proposal | null>(null);
   const [proposalError, setProposalError] = useState("");
   const byId = (id: string) => db.find((d) => d.id === id) as Ingredient;
@@ -357,7 +411,7 @@ export default function GelatoCalculator() {
         <div className={styles.row} style={{ marginTop: 10 }}>
           <select value={addId} onChange={(e) => setAddId(e.target.value)}>{db.map((d) => <option key={d.id} value={d.id}>{d.n}</option>)}</select>
           <button onClick={() => setRecipe([...recipe, { uid: uidRef.current++, id: addId, g: 0 }])}>Adicionar ingrediente</button>
-          <button onClick={() => { const t = c.total; if (t) setRecipe(recipe.map((r) => ({ ...r, uid: uidRef.current++, g: Math.round(r.g * 1000 / t * 100) / 100 }))); }}>Escalar para 1000 g</button>
+          <button onClick={() => { const t = c.total; if (t) setRecipe(recipe.map((r) => ({ ...r, uid: uidRef.current++, g: Math.round(r.g * 1200 / t * 100) / 100 }))); }}>Escalar para 1200 g (EOS3)</button>
           <button onClick={copy}>{copied ? "Copiado" : "Copiar fórmula"}</button>
         </div>
       </section>
@@ -367,11 +421,15 @@ export default function GelatoCalculator() {
         <p>Escolha um sabor, ajuste quanto dele quer usar e marque o que tem em casa. A calculadora só usa o sabor escolhido
           + ingredientes marcados para propor o restante e aproximar gordura, sólidos, SNGL, açúcares, PAC e POD das faixas do estilo,
           sem mudar a receita até você aplicar.</p>
-        <div className={styles.row} aria-label="Sabores">
-          {FLAVORS.map((f) => <button key={f.id} aria-pressed={flavorKey === f.id}
-            style={flavorKey === f.id ? { borderColor: "var(--blue)", color: "#fff" } : undefined}
-            onClick={() => { setFlavorKey(f.id); setFlavorId(f.ingredient); setFlavorG(f.grams); setProposal(null); }}>{f.n}</button>)}
-        </div>
+        <p className={styles.small}><strong>EOS3 é o padrão:</strong> mix de 1000–1200 g por batelada (alvo inicial 1200 g, editável); não passe de ~1250 g de mix.
+          Calda fria a 2–5 °C, pré-resfriar o tambor, ~50 min por batelada. Capacidade útil de 2,5 L é volume com overrun, não peso de mix.
+          Sabores vindos dos cards de sorvete; o número é a quantidade de variantes da família nos cards.</p>
+        {FLAVOR_CATS.map((cat) => <div key={cat}><h3>{cat}</h3>
+          <div className={styles.row} aria-label={"Sabores — " + cat}>
+            {FLAVORS.filter((f) => f.cat === cat).map((f) => <button key={f.id} aria-pressed={flavorKey === f.id}
+              style={flavorKey === f.id ? { borderColor: "var(--blue)", color: "#fff" } : undefined}
+              onClick={() => { setFlavorKey(f.id); setFlavorId(f.ingredient); setFlavorG(f.grams); setProposal(null); }}>{f.n}{f.variants ? " (" + f.variants + ")" : ""}</button>)}
+          </div></div>)}
         <p className={styles.small}>{FLAVORS.find((f) => f.id === flavorKey)?.note} Ingrediente principal: {byId(flavorId).n}. Coeficientes genéricos/editáveis na tabela abaixo; confirme o rótulo do seu produto.</p>
         <div className={styles.row}>
           <label>Quantidade do sabor (g) <input type="number" min="0" step="5" value={flavorG}
@@ -379,6 +437,7 @@ export default function GelatoCalculator() {
           <label>Peso total alvo (g) <input type="number" min="100" step="50" value={targetG}
             onChange={(e) => { setTargetG(parseFloat(e.target.value) || 0); setProposal(null); }} /></label>
         </div>
+        {targetG > 1250 && <p className={styles.warnText}>Atenção EOS3: {fmt(targetG, 0)} g de mix passa de ~1250 g. Dá para calcular, mas divida em bateladas de 1000–1200 g.</p>}
         <h3>O que eu tenho</h3>
         <p className={styles.small}>Desmarque o que não tem. O ajuste automático não inclui ingrediente desmarcado; se faltar algo essencial, ele avisa qual faixa não fechou.</p>
         <div className={styles.row}>
