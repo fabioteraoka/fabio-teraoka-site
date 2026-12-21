@@ -6,7 +6,7 @@ type Ingredient = { id: string; n: string; fat: number; sol: number; msnf: numbe
 type Style = { n: string; fat: [number, number]; sug: [number, number]; msnf: [number, number]; sol: [number, number]; pac: [number, number]; pod: [number, number]; note: string };
 type Row = { uid: number; id: string; g: number };
 type Metrics = { total: number; fat: number; sol: number; msnf: number; sug: number; pac: number; pod: number; water: number; salt: number };
-type Proposal = { rows: Row[]; before: Metrics; after: Metrics; warnings: string[] };
+type Proposal = { rows: Row[]; before: Metrics; after: Metrics; warnings: string[]; flavorName: string; flavorCat: string; flavorNote: string; zero: boolean };
 
 const INITIAL_DB: Ingredient[] = [
 {id:'leite',n:'Leite integral 3%',fat:3,sol:12.4,msnf:8.7,sug:4.8,pac:4.8,pod:0.8,salt:8.7,src:'Literatura — lactose 4,8%; PAC só da lactose, sais na curva'},
@@ -164,6 +164,7 @@ export default function GelatoCalculator() {
   const [convG, setConvG] = useState(180);
   const [convOut, setConvOut] = useState("");
   const [copied, setCopied] = useState(false);
+  const [copiedRecipe, setCopiedRecipe] = useState(false);
   const [flavorKey, setFlavorKey] = useState(FLAVORS[0].id);
   const [flavorId, setFlavorId] = useState(FLAVORS[0].ingredient);
   const [flavorG, setFlavorG] = useState(FLAVORS[0].grams);
@@ -301,10 +302,10 @@ export default function GelatoCalculator() {
       ranges.forEach(([a, b], k) => {
         const width = b - a || 1;
         const outside = Math.max(a - m[k], 0, m[k] - b);
-        score += weights[k] * Math.pow(outside / width, 2) * 1000 + .01 * Math.pow((m[k] - (a + b) / 2) / width, 2);
+        score += weights[k] * Math.pow(outside / width, 2) * 1000 + .05 * Math.pow((m[k] - (a + b) / 2) / width, 2);
       });
       adjustable.forEach((id) => {
-        const penalty = original[id] > 0 ? 2e-6 : 3e-5;
+        const penalty = original[id] > 0 ? 2e-6 : 8e-4;
         score += penalty * Math.pow((trial[id] - original[id]) * 1000 / target, 2);
       });
       return score;
@@ -361,7 +362,10 @@ export default function GelatoCalculator() {
       if (!has("poDesn", "poInt", "soroPo", "inulina", "polidextrose", "fibraMilho")) proposalWarnings.push("Na despensa falta fonte de sólidos/SNGL: leite em pó, soro em pó ou fibras.");
       if (!has("guar", "xantana", "liga")) proposalWarnings.push("Na despensa falta estabilizante: goma guar, xantana ou liga neutra.");
     }
-    setProposal({ rows, before: c, after, warnings: proposalWarnings });
+    const chosenFlavor = FLAVORS.find((f) => f.id === flavorKey);
+    setCopiedRecipe(false);
+    setProposal({ rows, before: c, after, warnings: proposalWarnings,
+      flavorName: chosenFlavor?.n || byId(flavorId).n, flavorCat: chosenFlavor?.cat || "", flavorNote: chosenFlavor?.note || "", zero });
   };
 
   const convert = () => {
@@ -378,6 +382,77 @@ export default function GelatoCalculator() {
       "\nTotal " + fmt(c.total, 0) + " g | Gordura " + fmt(c.fat) + "% | Sólidos " + fmt(c.sol) + "% | SNGL " + fmt(c.msnf) + "% | PAC " + fmt(c.pac, 0) + " | POD " + fmt(c.pod, 0);
     if (navigator.clipboard) navigator.clipboard.writeText(text);
     setCopied(true);
+  };
+
+  // Receita pronta: quantidades práticas para pesar, sem perder o fechamento do total.
+  const practicalRows = (p: Proposal) => {
+    const byIngredient = new Map<string, number>();
+    p.rows.forEach((r) => byIngredient.set(r.id, (byIngredient.get(r.id) || 0) + r.g));
+    const roundPractical = (id: string, g: number) => {
+      if (id === "stevia") return Math.round(g * 100) / 100;
+      if (g >= 100) return Math.round(g);
+      if (g >= 10) return Math.round(g * 2) / 2;
+      return Math.round(g * 10) / 10;
+    };
+    const items = [...byIngredient.entries()]
+      .filter(([, g]) => g > 0.1)
+      .map(([id, g]) => ({ id, name: byId(id).n, g: roundPractical(id, g) }))
+      .filter((item) => item.g >= 2 || ["stevia", "sal", "guar", "xantana", "liga"].includes(item.id))
+      .sort((a, b) => b.g - a.g);
+    const mainStabilizer = items.find((item) => ["guar", "xantana", "liga"].includes(item.id) && item.g >= 2);
+    const cleanItems = mainStabilizer
+      ? items.filter((item) => !["guar", "xantana", "liga"].includes(item.id) || item.id === mainStabilizer.id)
+      : items;
+    const roundedTotal = cleanItems.reduce((sum, item) => sum + item.g, 0);
+    const diff = Math.round((p.after.total - roundedTotal) * 10) / 10;
+    if (cleanItems.length && Math.abs(diff) >= 0.1 && Math.abs(diff) <= 5) {
+      const adjust = cleanItems.find((item) => item.id === "leite" || item.id === "leiteDesn" || item.id === "agua") || cleanItems[0];
+      adjust.g = Math.round((adjust.g + diff) * 10) / 10;
+    }
+    return cleanItems;
+  };
+  const preparationSteps = (p: Proposal): string[] => {
+    const ids = new Set(p.rows.map((r) => r.id));
+    const hasDairy = ["leite", "leiteDesn", "creme17", "creme35", "iogurte", "condensado", "doceDeLeite"].some((id) => ids.has(id));
+    const steps: string[] = ["Pese todos os ingredientes. Misture primeiro os secos (açúcares/adoçantes, leite em pó, fibras e gomas, se houver) para não empelotar."];
+    if (p.flavorCat === "Frutas e sorbets") {
+      steps.push(hasDairy
+        ? "Dissolva os secos no líquido frio ou levemente morno. Junte a fruta/suco só com a calda já fria, principalmente se for ácida, para não talhar o leite."
+        : "Bata a fruta/polpa com a água e os secos até dissolver. Se precisar aquecer para dissolver, aqueça só a base de água e secos e esfrie antes de juntar a fruta/suco.");
+      steps.push("Leve a calda à geladeira até ficar entre 2 e 5 °C; se der, deixe maturar por 2 a 4 horas.");
+    } else if (p.flavorCat === "Fit / sem açúcar" || p.zero) {
+      steps.push("Junte os líquidos frios aos poucos, mexendo ou batendo até ficar homogêneo. Iogurte e whey entram por último, sem ferver.");
+      steps.push("Deixe a calda na geladeira até 2 a 5 °C; maturar por 4 horas ou de um dia para o outro ajuda a hidratar fibras e gomas.");
+    } else {
+      steps.push(p.rows.some((r) => r.id === "gema" && r.g >= 10)
+        ? "Aqueça leite/creme com os secos mexendo. Tempere as gemas com um pouco da calda quente, volte tudo à panela e aqueça até cerca de 80–82 °C, sem ferver. Junte o sabor principal conforme o produto (pasta, cacau, café ou doce) e misture bem."
+        : "Aqueça leite/creme com os secos mexendo até dissolver e chegar a cerca de 80 °C, sem ferver. Junte o sabor principal e misture bem; baunilha, café e outros aromas delicados podem entrar no fim do aquecimento.");
+      steps.push("Esfrie rápido, leve à geladeira até a calda ficar entre 2 e 5 °C e, se der, mature por 4 a 12 horas.");
+    }
+    steps.push("Pré-resfrie o tambor da EOS3, coloque a calda fria e bata por cerca de 50 minutos, até ficar cremoso e desgrudar das laterais. Inclusões (nozes, biscoito, gotas, marshmallow) entram só nos últimos minutos e não estão na massa calculada.");
+    steps.push("Passe para um pote com tampa e endureça no freezer por 2 a 4 horas. Para servir, deixe 5 a 10 minutos fora do freezer se estiver muito firme.");
+    return steps;
+  };
+  const readyRecipeText = (p: Proposal) => {
+    const items = practicalRows(p);
+    const total = items.reduce((sum, item) => sum + item.g, 0);
+    return [
+      "Sorvete de " + p.flavorName + " — receita pronta (EOS3)",
+      "Rendimento: " + fmt(total, 0) + " g de calda",
+      "",
+      "Ingredientes",
+      ...items.map((item) => "- " + item.name + ": " + fmt(item.g, item.g < 10 ? 2 : item.g % 1 ? 1 : 0) + " g"),
+      "",
+      "Parâmetros estimados: gordura " + fmt(p.after.fat) + "% | sólidos " + fmt(p.after.sol) + "% | SNGL " + fmt(p.after.msnf) + "% | açúcares " + fmt(p.after.sug) + "% | PAC " + fmt(p.after.pac, 0) + " | POD " + fmt(p.after.pod, 0),
+      ...(p.warnings.length ? ["", "Aviso: " + p.warnings.join(" ")] : []),
+      "",
+      "Modo de preparo",
+      ...preparationSteps(p).map((step, i) => (i + 1) + ". " + step),
+    ].join("\n");
+  };
+  const copyReadyRecipe = (p: Proposal) => {
+    if (navigator.clipboard) navigator.clipboard.writeText(readyRecipeText(p));
+    setCopiedRecipe(true);
   };
 
   return (
@@ -418,9 +493,9 @@ export default function GelatoCalculator() {
 
 
       <section className={styles.card}><h2>2. Escolha o sabor e o que você tem</h2>
-        <p>Escolha um sabor, ajuste quanto dele quer usar e marque o que tem em casa. A calculadora só usa o sabor escolhido
-          + ingredientes marcados para propor o restante e aproximar gordura, sólidos, SNGL, açúcares, PAC e POD das faixas do estilo,
-          sem mudar a receita até você aplicar.</p>
+        <p>Escolha um sabor, ajuste quanto dele quer usar e marque o que tem em casa. Ao gerar, a calculadora entrega a
+          <strong> receita pronta para pesar e fazer na EOS3</strong>, usando só o sabor escolhido + ingredientes marcados e aproximando
+          gordura, sólidos, SNGL, açúcares, PAC e POD das faixas do estilo.</p>
         <p className={styles.small}><strong>EOS3 é o padrão:</strong> mix de 1000–1200 g por batelada (alvo inicial 1200 g, editável); não passe de ~1250 g de mix.
           Calda fria a 2–5 °C, pré-resfriar o tambor, ~50 min por batelada. Capacidade útil de 2,5 L é volume com overrun, não peso de mix.
           Sabores vindos dos cards de sorvete; o número é a quantidade de variantes da família nos cards.</p>
@@ -449,11 +524,33 @@ export default function GelatoCalculator() {
         <div className={styles.row} style={{ marginTop: 12 }}>
           <button onClick={() => { setPantry(Object.fromEntries(PANTRY_IDS.map((id) => [id, true]))); setProposal(null); }}>Marcar tudo</button>
           <button onClick={() => { setPantry(Object.fromEntries(PANTRY_IDS.map((id) => [id, false]))); setProposal(null); }}>Desmarcar tudo</button>
-          <button onClick={calculateProposal}>Calcular proposta</button>
+          <button onClick={calculateProposal} style={{ borderColor: "var(--blue)", fontWeight: 600 }}>Gerar receita pronta</button>
         </div>
         {proposalError && <p className={styles.warnText}>{proposalError}</p>}
         {proposal && <>
-          <p className={styles.small}>Prévia — a receita atual ainda não foi alterada. A proposta usa só o sabor escolhido + o que está marcado em “O que eu tenho”.</p>
+          <div style={{ border: "1px solid var(--blue)", background: "rgba(22,34,46,.65)", padding: 18, marginTop: 16 }}>
+            <h3 style={{ marginTop: 0 }}>Receita pronta — sorvete de {proposal.flavorName}</h3>
+            <p><strong>Rendimento:</strong> {fmt(practicalRows(proposal).reduce((sum, item) => sum + item.g, 0), 0)} g de calda para a EOS3.</p>
+            <h4>Ingredientes</h4>
+            <ul>
+              {practicalRows(proposal).map((item) => <li key={item.id}>{item.name}: <strong>{fmt(item.g, item.g < 10 ? 2 : item.g % 1 ? 1 : 0)} g</strong></li>)}
+            </ul>
+            <p className={styles.small}>Parâmetros estimados: gordura {fmt(proposal.after.fat)}% · sólidos {fmt(proposal.after.sol)}% ·
+              SNGL {fmt(proposal.after.msnf)}% · açúcares {fmt(proposal.after.sug)}% · PAC {fmt(proposal.after.pac, 0)} · POD {fmt(proposal.after.pod, 0)}.</p>
+            {proposal.warnings.length > 0
+              ? <p className={styles.warnText}>Aviso: nem tudo fechou com o que você marcou. {proposal.warnings.join(" ")}</p>
+              : <p className={styles.ok}>Balanceamento fechado nas faixas do estilo escolhido.</p>}
+            {proposal.flavorNote && <p className={styles.small}>{proposal.flavorNote}</p>}
+            <h4>Modo de preparo</h4>
+            <ol>{preparationSteps(proposal).map((step, i) => <li key={i}>{step}</li>)}</ol>
+            <div className={styles.row}>
+              <button onClick={() => copyReadyRecipe(proposal)}>{copiedRecipe ? "Receita copiada" : "Copiar receita"}</button>
+              <button onClick={() => window.print()}>Imprimir / salvar</button>
+            </div>
+          </div>
+          <details>
+            <summary>Detalhe técnico: antes/depois do balanceamento</summary>
+          <p className={styles.small}>A receita pronta acima já pode ser usada. Aplicar o ajuste só copia essas quantidades para a fórmula manual da seção 1.</p>
           <div className={styles.tableWrap}><table><thead><tr><th>Ingrediente</th><th>Antes (g)</th><th>Proposta (g)</th><th>Diferença (g)</th></tr></thead>
             <tbody>{[...new Set([...recipe.map((r) => r.id), ...proposal.rows.map((r) => r.id)])].map((id) => {
               const before = recipe.filter((r) => r.id === id).reduce((sum, r) => sum + r.g, 0);
@@ -473,8 +570,9 @@ export default function GelatoCalculator() {
             : <p className={styles.ok}>Todas as faixas do estilo fecharam nesta proposta.</p>}
           <div className={styles.row}>
             <button onClick={() => { setRecipe(proposal.rows.map((r) => ({ ...r, uid: uidRef.current++ }))); setProposal(null); setCopied(false); }}>Aplicar ajuste</button>
-            <button onClick={() => setProposal(null)}>Descartar proposta</button>
+            <button onClick={() => setProposal(null)}>Descartar receita</button>
           </div>
+          </details>
         </>}
       </section>
 
