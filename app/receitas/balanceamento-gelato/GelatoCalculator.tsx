@@ -21,6 +21,7 @@ const INITIAL_DB: Ingredient[] = [
 {id:'malto18',n:'Maltodextrina DE18',fat:0,sol:95,msnf:0,sug:95,pac:33,pod:12,src:'Literatura — PAC seco ~34; POD tabelas ~12–21',sugar:1},
 {id:'mel',n:'Mel',fat:0,sol:82,msnf:0,sug:78,pac:142,pod:91,src:'Calculado do perfil médio de açúcares; card divergia PAC ~110',sugar:1},
 {id:'condensado',n:'Leite condensado',fat:8.5,sol:72,msnf:20,sug:66,pac:66,pod:57,salt:20,src:'Card — açúcar 55–56% + lactose 10–12%; confirmar rótulo',sugar:1},
+{id:'doceDeLeite',n:'Doce de leite',fat:7.4,sol:71.3,msnf:13.5,sug:49.7,pac:53,pod:44,salt:13.5,src:'Estimativa USDA por 100 g — sacarose 41,8% + lactose 4,9% + glicose/frutose/galactose; confirmar rótulo, pois marca/receita variam',sugar:1},
 {id:'eritritol',n:'Eritritol',fat:0,sol:100,msnf:0,sug:0,pac:280,pod:65,src:'Literatura — PAC teórico 280; POD 60–70; cristaliza em dose alta'},
 {id:'stevia',n:'Stevia Reb A 97%',fat:0,sol:100,msnf:0,sug:0,pac:0,pod:20000,src:'Literatura — 200–300× sacarose; adotado limite conservador 200×'},
 {id:'inulina',n:'Inulina nativa (DP médio ~10–12)',fat:0,sol:95,msnf:0,sug:0,pac:18,pod:10,src:'Estimativa — PAC por DP; POD ~10; grau muda muito'},
