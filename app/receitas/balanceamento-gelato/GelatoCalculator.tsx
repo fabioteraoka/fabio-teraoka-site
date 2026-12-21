@@ -40,7 +40,22 @@ const INITIAL_DB: Ingredient[] = [
 {id:'liga',n:'Liga neutra / estabilizante',fat:0,sol:100,msnf:0,sug:0,pac:0,pod:0,src:'Card — composição e dosagem variam'},
 {id:'agua',n:'Água',fat:0,sol:0,msnf:0,sug:0,pac:0,pod:0,src:'—'},
 {id:'sal',n:'Sal',fat:0,sol:100,msnf:0,sug:0,pac:1170,pod:0,src:'Teórico com dissociação; tabelas práticas podem usar ~585'},
-{id:'baunilha',n:'Baunilha (pasta/extrato)',fat:0,sol:30,msnf:0,sug:10,pac:10,pod:10,src:'Estimativa — confirmar produto'}];
+{id:'baunilha',n:'Baunilha (pasta/extrato)',fat:0,sol:30,msnf:0,sug:10,pac:10,pod:10,src:'Estimativa — confirmar produto'},
+{id:'cafe',n:'Café solúvel / extrato concentrado',fat:0,sol:95,msnf:0,sug:0,pac:0,pod:0,src:'Estimativa genérica — concentração e sólidos dependem do produto; confirmar rótulo/preparo'},
+{id:'pistache',n:'Pasta de pistache (sem açúcar)',fat:50,sol:97,msnf:0,sug:8,pac:8,pod:1,src:'Estimativa genérica de pasta integral sem açúcar — gordura/açúcar variam muito; confirmar rótulo'}];
+type Flavor = { id: string; n: string; ingredient: string; grams: number; note: string };
+const FLAVORS: Flavor[] = [
+  { id:'doce-de-leite', n:'Doce de leite', ingredient:'doceDeLeite', grams:200, note:'Sabor principal também adoça e traz sólidos/gordura.' },
+  { id:'baunilha', n:'Baunilha', ingredient:'baunilha', grams:8, note:'Pouca massa; a base precisa fechar quase tudo.' },
+  { id:'chocolate', n:'Chocolate / cacau', ingredient:'cacau', grams:40, note:'Cacau traz gordura e sólidos, mas não adoça.' },
+  { id:'cafe', n:'Café', ingredient:'cafe', grams:15, note:'Quantidade inicial para café solúvel/extrato concentrado; ajuste pela intensidade.' },
+  { id:'pistache', n:'Pistache', ingredient:'pistache', grams:80, note:'Pasta integral traz bastante gordura; confira se a sua tem açúcar.' },
+  { id:'morango', n:'Morango / fruta', ingredient:'polpa', grams:250, note:'Polpa genérica; fruta e Brix mudam açúcar e água.' },
+  { id:'leite-condensado', n:'Leite condensado', ingredient:'condensado', grams:200, note:'Sabor principal também adoça e traz sólidos/gordura.' },
+  { id:'iogurte', n:'Iogurte grego', ingredient:'iogurte', grams:250, note:'Depende da drenagem do iogurte caseiro.' },
+  { id:'mel', n:'Mel', ingredient:'mel', grams:80, note:'Mel adoça e baixa o congelamento mais que açúcar comum.' },
+];
+const PANTRY_IDS = ['leite','leiteDesn','creme17','creme35','poDesn','poInt','acucar','dextrose','dextroseAnidra','glicose42','malto10','malto18','eritritol','stevia','inulina','polidextrose','fibraMilho','soroPo','whey','gema','guar','xantana','liga','agua','sal'];
 const STYLES: Record<string, Style> = {
  gelato:{n:'Gelato (card 06/02/2025)',fat:[5,8],sug:[16,22],msnf:[9,12],sol:[38,44],pac:[240,280],pod:[130,180],note:'Gordura 5–8%, açúcar 16–22%, SNGL 9–12%, sólidos 38–44%, PAC 240–280, POD 130–180.'},
  gelato1012:{n:'Gelato gordura 10–12% (alvo do Fabio)',fat:[10,12],sug:[16,22],msnf:[9,12],sol:[38,44],pac:[240,280],pod:[130,180],note:'Mesmas faixas do gelato, gordura no alvo 10–12% pedido numa etapa dos estudos.'},
@@ -95,8 +110,10 @@ export default function GelatoCalculator() {
   const [convG, setConvG] = useState(180);
   const [convOut, setConvOut] = useState("");
   const [copied, setCopied] = useState(false);
-  const [flavorId, setFlavorId] = useState("doceDeLeite");
-  const [flavorG, setFlavorG] = useState(200);
+  const [flavorKey, setFlavorKey] = useState(FLAVORS[0].id);
+  const [flavorId, setFlavorId] = useState(FLAVORS[0].ingredient);
+  const [flavorG, setFlavorG] = useState(FLAVORS[0].grams);
+  const [pantry, setPantry] = useState<Record<string, boolean>>(() => Object.fromEntries(PANTRY_IDS.map((id) => [id, true])));
   const [targetG, setTargetG] = useState(1000);
   const [proposal, setProposal] = useState<Proposal | null>(null);
   const [proposalError, setProposalError] = useState("");
@@ -152,22 +169,23 @@ export default function GelatoCalculator() {
     }
     const boundFrac: Record<string, [number, number]> = {
       leite: [0, .8], leiteDesn: [0, .8], creme17: [0, .35], creme35: [0, .35], poDesn: [0, .12], poInt: [0, .1],
-      acucar: [0, .22], dextrose: [0, .12], glicose42: [0, .1], malto10: [0, .1], malto18: [0, .1],
+      acucar: [0, .22], dextrose: [0, .12], dextroseAnidra: [0, .12], glicose42: [0, .1], malto10: [0, .1], malto18: [0, .1],
       inulina: [0, .08], polidextrose: [0, .08], fibraMilho: [0, .08], eritritol: [0, .1], stevia: [0, .001],
-      guar: [.001, .003], agua: [0, .35],
+      soroPo: [0, .08], whey: [0, .05], gema: [0, .08],
+      guar: [0, .003], xantana: [0, .003], liga: [0, .006], agua: [0, .35], sal: [0, .0015],
     };
     const currentMap = new Map<string, number>();
     recipe.forEach((r) => currentMap.set(r.id, (currentMap.get(r.id) || 0) + r.g));
     const adjustable = Object.keys(boundFrac).filter((id) => {
       if (id === flavorId) return false;
+      if (!pantry[id]) return false;
       const d = byId(id);
       if (zero && d.sugar) return false;
-      if (!zero && (id === "eritritol" || id === "stevia") && !currentMap.has(id)) return false;
       return true;
     });
-    const fixedRows: Row[] = [...currentMap.entries()]
-      .filter(([id]) => id !== flavorId && !adjustable.includes(id))
-      .map(([id, g]) => ({ uid: uidRef.current++, id, g }));
+    // A proposta usa só o sabor escolhido + ingredientes marcados em “O que eu tenho”.
+    // Ingredientes da fórmula manual fora da despensa não são mantidos escondidos.
+    const fixedRows: Row[] = [];
     const fixedTotal = fixedRows.reduce((sum, r) => sum + r.g, 0);
     const adjustableTarget = target - fixedFlavor - fixedTotal;
     if (adjustableTarget <= 0) {
@@ -203,6 +221,12 @@ export default function GelatoCalculator() {
       }
     };
     repairTotal();
+    const filled = adjustable.reduce((sum, id) => sum + amounts[id], 0);
+    if (Math.abs(filled - adjustableTarget) > 1) {
+      setProposal(null);
+      setProposalError("Com o que está marcado em “O que eu tenho” não dá para fechar o peso total sem passar dos limites seguros de cada ingrediente. Falta principalmente uma fonte de volume/líquido (leite, leite desnatado ou água) ou é preciso reduzir o total/sabor. Nenhum ingrediente desmarcado foi incluído.");
+      return;
+    }
     const original = { ...amounts };
     const metricKeys = ["fat", "sol", "msnf", "sug", "pac", "pod"] as const;
     const ranges = metricKeys.map((k) => st[k]);
@@ -275,6 +299,14 @@ export default function GelatoCalculator() {
       if (after[k] < a || after[k] > b) proposalWarnings.push(labels[k] + " ficou em " + fmt(after[k], k === "pac" || k === "pod" ? 0 : 1) + ", fora da faixa " + fmt(a, 0) + "–" + fmt(b, 0) + " do estilo.");
     });
     if (zero && byId(flavorId).sugar) proposalWarnings.push("O sabor fixado contém açúcar adicionado; no modo sem açúcar ele continua contando como açúcar.");
+    const has = (...ids: string[]) => ids.some((id) => pantry[id] || id === flavorId);
+    if (proposalWarnings.length) {
+      if (!has("leite", "leiteDesn", "agua")) proposalWarnings.push("Na despensa falta líquido/volume: leite, leite desnatado ou água.");
+      if (!has("creme17", "creme35", "poInt", "gema")) proposalWarnings.push("Na despensa falta fonte de gordura: creme, leite em pó integral ou gema.");
+      if (!has("acucar", "dextrose", "dextroseAnidra", "glicose42", "mel", "condensado", "doceDeLeite", "eritritol")) proposalWarnings.push("Na despensa falta fonte para PAC/doçura: açúcar, dextrose, glicose ou eritritol.");
+      if (!has("poDesn", "poInt", "soroPo", "inulina", "polidextrose", "fibraMilho")) proposalWarnings.push("Na despensa falta fonte de sólidos/SNGL: leite em pó, soro em pó ou fibras.");
+      if (!has("guar", "xantana", "liga")) proposalWarnings.push("Na despensa falta estabilizante: goma guar, xantana ou liga neutra.");
+    }
     setProposal({ rows, before: c, after, warnings: proposalWarnings });
   };
 
@@ -331,22 +363,38 @@ export default function GelatoCalculator() {
       </section>
 
 
-      <section className={styles.card}><h2>2. Ajuste automático pelo sabor</h2>
-        <p>Fixe o ingrediente de sabor e a quantidade dele. A calculadora propõe ajustes nos demais ingredientes da base
-          para aproximar gordura, sólidos, SNGL, açúcares, PAC e POD das faixas do estilo escolhido, sem mudar a receita até você aplicar.</p>
+      <section className={styles.card}><h2>2. Escolha o sabor e o que você tem</h2>
+        <p>Escolha um sabor, ajuste quanto dele quer usar e marque o que tem em casa. A calculadora só usa o sabor escolhido
+          + ingredientes marcados para propor o restante e aproximar gordura, sólidos, SNGL, açúcares, PAC e POD das faixas do estilo,
+          sem mudar a receita até você aplicar.</p>
+        <div className={styles.row} aria-label="Sabores">
+          {FLAVORS.map((f) => <button key={f.id} aria-pressed={flavorKey === f.id}
+            style={flavorKey === f.id ? { borderColor: "var(--blue)", color: "#fff" } : undefined}
+            onClick={() => { setFlavorKey(f.id); setFlavorId(f.ingredient); setFlavorG(f.grams); setProposal(null); }}>{f.n}</button>)}
+        </div>
+        <p className={styles.small}>{FLAVORS.find((f) => f.id === flavorKey)?.note} Ingrediente principal: {byId(flavorId).n}. Coeficientes genéricos/editáveis na tabela abaixo; confirme o rótulo do seu produto.</p>
         <div className={styles.row}>
-          <label>Sabor fixo <select value={flavorId} onChange={(e) => { setFlavorId(e.target.value); setProposal(null); }}>
-            {db.map((d) => <option key={d.id} value={d.id}>{d.n}</option>)}
-          </select></label>
-          <label>Quantidade do sabor (g) <input type="number" min="0" step="10" value={flavorG}
+          <label>Quantidade do sabor (g) <input type="number" min="0" step="5" value={flavorG}
             onChange={(e) => { setFlavorG(parseFloat(e.target.value) || 0); setProposal(null); }} /></label>
           <label>Peso total alvo (g) <input type="number" min="100" step="50" value={targetG}
             onChange={(e) => { setTargetG(parseFloat(e.target.value) || 0); setProposal(null); }} /></label>
+        </div>
+        <h3>O que eu tenho</h3>
+        <p className={styles.small}>Desmarque o que não tem. O ajuste automático não inclui ingrediente desmarcado; se faltar algo essencial, ele avisa qual faixa não fechou.</p>
+        <div className={styles.row}>
+          {PANTRY_IDS.map((id) => <label key={id} className={styles.small}>
+            <input type="checkbox" checked={!!pantry[id]} disabled={id === flavorId}
+              onChange={(e) => { setPantry({ ...pantry, [id]: e.target.checked }); setProposal(null); }} /> {byId(id).n}
+          </label>)}
+        </div>
+        <div className={styles.row} style={{ marginTop: 12 }}>
+          <button onClick={() => { setPantry(Object.fromEntries(PANTRY_IDS.map((id) => [id, true]))); setProposal(null); }}>Marcar tudo</button>
+          <button onClick={() => { setPantry(Object.fromEntries(PANTRY_IDS.map((id) => [id, false]))); setProposal(null); }}>Desmarcar tudo</button>
           <button onClick={calculateProposal}>Calcular proposta</button>
         </div>
         {proposalError && <p className={styles.warnText}>{proposalError}</p>}
         {proposal && <>
-          <p className={styles.small}>Prévia — a receita atual ainda não foi alterada. Ingredientes fora da base ajustável foram mantidos.</p>
+          <p className={styles.small}>Prévia — a receita atual ainda não foi alterada. A proposta usa só o sabor escolhido + o que está marcado em “O que eu tenho”.</p>
           <div className={styles.tableWrap}><table><thead><tr><th>Ingrediente</th><th>Antes (g)</th><th>Proposta (g)</th><th>Diferença (g)</th></tr></thead>
             <tbody>{[...new Set([...recipe.map((r) => r.id), ...proposal.rows.map((r) => r.id)])].map((id) => {
               const before = recipe.filter((r) => r.id === id).reduce((sum, r) => sum + r.g, 0);
