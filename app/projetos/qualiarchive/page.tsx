@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { PortalChrome } from "../../components/PortalChrome";
 
 export default function QualiArchive() {
@@ -9,6 +10,7 @@ export default function QualiArchive() {
             <div className="section-kicker">PROJETOS / QUALIDADE · DOCUMENTOS</div>
             <h1>QualiArchive</h1>
             <p className="site-page-lead">Captura de documentos de grupos específicos do WhatsApp para baixar, verificar se estão corretos, arquivar com histórico e enviar a clientes.</p>
+            <p><Link href="/privacidade/qualiarchive">Política de Privacidade do QualiArchive</Link></p>
           </header>
           <div className="site-page-grid">
             <article className="site-page-card"><small>ESTÁGIO REAL · TESTE FUNCIONAL</small><h2>Últimas correções ainda não aprovadas no teste</h2><p>Estágio atual: teste funcional. As correções recentes de conexão e persistência não funcionaram no teste real: no ambiente gratuito atual, quando a instância cai ou hiberna, os grupos autorizados, a sessão e os arquivos ainda se perdem.</p></article>
