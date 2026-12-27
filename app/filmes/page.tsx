@@ -59,6 +59,19 @@ const filmes = [
       "Rambo: Até o Fim (Last Blood, 2019)",
     ],
   },
+  {
+    titulo: "Grease — Nos Tempos da Brilhantina",
+    ano: "1978",
+    tipo: "Filme",
+    classificacao: "MUSICAL · ROMANCE · ANOS 70 · FENÔMENO CULTURAL",
+    ficha: "Direção de Randal Kleiser. Com John Travolta e Olivia Newton-John, a partir do musical de palco de Jim Jacobs e Warren Casey.",
+    sinopse:
+      "No verão de 1958, Danny Zuko, líder da turma dos T-Birds, e Sandy Olsson, australiana de férias nos Estados Unidos, se apaixonam na praia. Quando as aulas voltam, Sandy entra justamente na escola de Danny, e os dois precisam lidar com a diferença entre o romance das férias e a imagem que cada um tem diante da turma, entre jaquetas de couro, carros, bailes e muita música.",
+    porque:
+      "Marco do musical no cinema e fenômeno cultural dos anos 70: a trilha, com “Summer Nights” e “You're the One That I Want”, atravessou gerações e continua reconhecível por quem nem era nascido. Vale pela energia, pelas coreografias e por ter fixado a imagem idealizada dos anos 50 no imaginário popular, da brilhantina no cabelo às Pink Ladies.",
+    temas: "Temas: romance adolescente, imagem e pertencimento, amizade e juventude. Impacto: um dos musicais mais populares do século XX.",
+    ordem: null as string[] | null,
+  },
 ];
 
 export default function Filmes() {
