@@ -1,3 +1,6 @@
+"use client";
+
+import { useEffect, useState } from "react";
 import { PortalChrome } from "../components/PortalChrome";
 
 // Lista de filmes e séries/franquias que o Fabio considera que todos têm que
@@ -615,6 +618,16 @@ const filmes = [
 ];
 
 export default function Filmes() {
+  const [aberto, setAberto] = useState<(typeof filmes)[number] | null>(null);
+
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setAberto(null);
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, []);
+
   return (
     <PortalChrome active="filmes">
       <main className="site-page portal-inner-page">
@@ -626,32 +639,22 @@ export default function Filmes() {
                 <h1>Filmes que todos <em>têm que assistir.</em></h1>
                 <p className="site-page-lead">
                   Dos históricos aos mais novos: filmes e séries que valem a pena de alguma forma, que marcaram época.
-                  Cada entrada tem sinopse curta sem spoiler, por que vale assistir e classificação por estilo, época,
-                  temas e impacto. A lista cresce aos poucos, conforme o Fabio relaciona.
+                  Toque num cartaz para abrir a sinopse, por que vale assistir, classificação e principais atores.
+                  A lista cresce aos poucos, conforme o Fabio relaciona.
                 </p>
               </header>
-              <div className="site-page-grid">
+              <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(140px, 1fr))", gap: 16 }}>
                 {filmes.map((filme) => (
-                  <article className="site-page-card" key={filme.titulo}>
-                    <small>{filme.classificacao}</small>
-                    <h2>{filme.titulo} <span>({filme.ano})</span></h2>
-                    <p><a href={filme.cartazFonte} target="_blank" rel="noreferrer"><img src={filme.cartaz} alt={`Cartaz de ${filme.titulo}`} loading="lazy" style={{ width: "100%", maxWidth: 250, height: "auto", display: "block", margin: "12px 0" }} /></a><small>Cartaz: imagem via <a href={filme.cartazFonte} target="_blank" rel="noreferrer">Wikipédia ↗</a>, direitos dos respectivos estúdios.</small></p>
-                    <p><strong>{filme.tipo}.</strong> {filme.ficha}</p>
-                    <p><strong>Principais atores:</strong> {filme.atores}.</p>
-                    <p>{filme.sinopse}</p>
-                    <p><strong>Por que vale assistir:</strong> {filme.porque}</p>
-                    <p>{filme.temas}</p>
-                    {filme.ordem ? (
-                      <>
-                        <p><strong>Ordem para assistir:</strong></p>
-                        <ol>
-                          {filme.ordem.map((item) => (
-                            <li key={item}>{item}</li>
-                          ))}
-                        </ol>
-                      </>
-                    ) : null}
-                  </article>
+                  <button
+                    key={filme.titulo}
+                    type="button"
+                    onClick={() => setAberto(filme)}
+                    aria-haspopup="dialog"
+                    style={{ background: "none", border: "none", padding: 0, cursor: "pointer", textAlign: "left", color: "inherit", font: "inherit" }}
+                  >
+                    <img src={filme.cartaz} alt={`Cartaz de ${filme.titulo}`} loading="lazy" style={{ width: "100%", aspectRatio: "2 / 3", objectFit: "cover", display: "block", borderRadius: 8 }} />
+                    <span style={{ display: "block", marginTop: 8, fontWeight: 600, lineHeight: 1.25 }}>{filme.titulo}</span>
+                  </button>
                 ))}
               </div>
             </div>
@@ -684,6 +687,49 @@ export default function Filmes() {
           </div>
         </section>
       </main>
+      {aberto ? (
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-label={aberto.titulo}
+          onClick={() => setAberto(null)}
+          style={{ position: "fixed", inset: 0, background: "rgba(0,0,0,0.72)", zIndex: 1000, overflowY: "auto", padding: 16 }}
+        >
+          <article
+            className="site-page-card"
+            onClick={(e) => e.stopPropagation()}
+            style={{ maxWidth: 720, margin: "24px auto", position: "relative" }}
+          >
+            <button
+              type="button"
+              onClick={() => setAberto(null)}
+              aria-label="Fechar"
+              style={{ position: "absolute", top: 8, right: 8, background: "none", border: "none", cursor: "pointer", fontSize: 28, lineHeight: 1, color: "inherit", padding: 8 }}
+            >
+              ×
+            </button>
+            <small>{aberto.classificacao}</small>
+            <h2>{aberto.titulo} <span>({aberto.ano})</span></h2>
+            <p><a href={aberto.cartazFonte} target="_blank" rel="noreferrer"><img src={aberto.cartaz} alt={`Cartaz de ${aberto.titulo}`} loading="lazy" style={{ width: "100%", maxWidth: 250, height: "auto", display: "block", margin: "12px 0" }} /></a><small>Cartaz: imagem via <a href={aberto.cartazFonte} target="_blank" rel="noreferrer">Wikipédia ↗</a>, direitos dos respectivos estúdios.</small></p>
+            <p><strong>{aberto.tipo}.</strong> {aberto.ficha}</p>
+            <p><strong>Principais atores:</strong> {aberto.atores}.</p>
+            <p>{aberto.sinopse}</p>
+            <p><strong>Por que vale assistir:</strong> {aberto.porque}</p>
+            <p>{aberto.temas}</p>
+            {aberto.ordem ? (
+              <>
+                <p><strong>Ordem para assistir:</strong></p>
+                <ol>
+                  {aberto.ordem.map((item) => (
+                    <li key={item}>{item}</li>
+                  ))}
+                </ol>
+              </>
+            ) : null}
+            <p><button type="button" onClick={() => setAberto(null)} style={{ cursor: "pointer", font: "inherit", padding: "8px 16px" }}>← Voltar para a lista</button></p>
+          </article>
+        </div>
+      ) : null}
     </PortalChrome>
   );
 }
