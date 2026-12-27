@@ -72,6 +72,42 @@ const filmes = [
     temas: "Temas: romance adolescente, imagem e pertencimento, amizade e juventude. Impacto: um dos musicais mais populares do século XX.",
     ordem: null as string[] | null,
   },
+  {
+    titulo: "Matrix — a série",
+    ano: "1999–2021",
+    tipo: "Série / franquia",
+    classificacao: "FICÇÃO CIENTÍFICA · AÇÃO · FIM DOS ANOS 90 · MARCO TÉCNICO E CULTURAL",
+    ficha: "Criada pelas irmãs Wachowski. Com Keanu Reeves, Laurence Fishburne, Carrie-Anne Moss e Hugo Weaving.",
+    sinopse:
+      "Thomas Anderson, programador de dia e hacker conhecido como Neo à noite, sente que algo está errado com o mundo. Ao conhecer Morpheus e Trinity, ele descobre que a realidade que conhece é uma simulação, a Matrix, criada para manter a humanidade sob controle, e passa a lutar ao lado dos rebeldes que tentam libertá-la, perseguidos pelos agentes do sistema, como o agente Smith.",
+    porque:
+      "O primeiro filme, de 1999, é o marco: juntou filosofia, artes marciais e efeitos visuais novos para a época, como o bullet time, e mudou a cara do cinema de ação e ficção científica da virada do século. A pílula vermelha, o visual de couro e óculos escuros e a pergunta “e se o mundo não for real?” entraram para a cultura popular de um jeito que dura até hoje, na era da inteligência artificial com ainda mais força.",
+    temas: "Temas: realidade e simulação, liberdade, controle e destino. Impacto: referência técnica e cultural do cinema moderno.",
+    ordem: [
+      "Matrix (1999)",
+      "Matrix Reloaded (2003)",
+      "Matrix Revolutions (2003)",
+      "Matrix Resurrections (2021)",
+    ],
+  },
+  {
+    titulo: "John Wick — a série",
+    ano: "2014–2023",
+    tipo: "Série / franquia",
+    classificacao: "AÇÃO · NEO-NOIR · ANOS 2010–2020 · MARCO RECENTE DO CINEMA DE AÇÃO",
+    ficha: "Criada por Derek Kolstad e dirigida por Chad Stahelski. Com Keanu Reeves como John Wick.",
+    sinopse:
+      "John Wick é um assassino de aluguel aposentado que tentava viver em paz depois de perder a esposa. Quando criminosos invadem a casa dele e matam o cachorro que ela deixou, Wick volta ao submundo que tinha abandonado e descobre que sair dele é bem mais difícil do que entrar: cada filme amplia as regras, os hotéis, as moedas e as dívidas desse mundo de assassinos profissionais.",
+    porque:
+      "Marco recente do cinema de ação: coreografia de luta e tiro filmada de forma limpa, sem corte a cada segundo, com Keanu Reeves fazendo grande parte das cenas. A série resgatou o respeito pelo dublê e pela coreografia e virou referência para quase todo filme de ação que veio depois, além de criar um universo próprio reconhecível na hora.",
+    temas: "Temas: luto, vingança, honra e regras do submundo. Impacto: referência de coreografia e de construção de mundo no cinema de ação atual.",
+    ordem: [
+      "John Wick (2014)",
+      "John Wick: Um Novo Dia para Matar (Chapter 2, 2017)",
+      "John Wick 3: Parabellum (2019)",
+      "John Wick 4 (2023)",
+    ],
+  },
 ];
 
 export default function Filmes() {
