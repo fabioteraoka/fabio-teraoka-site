@@ -6,6 +6,9 @@ import { PortalChrome } from "../components/PortalChrome";
 const filmes = [
   {
     titulo: "Top Gun — Ases Indomáveis",
+    cartaz: "https://thumb.wikimedia.org/wikipedia/pt/thumb/6/69/Top_Gun_poster.png/250px-Top_Gun_poster.png",
+    cartazFonte: "https://pt.wikipedia.org/wiki/Top_Gun_-_Ases_Indom%C3%A1veis",
+    atores: "Tom Cruise (Maverick), Kelly McGillis (Charlie), Val Kilmer (Iceman), Anthony Edwards (Goose) e Tom Skerritt (Viper)",
     ano: "1986",
     tipo: "Filme",
     classificacao: "CLÁSSICO · AÇÃO · AVIAÇÃO MILITAR · ANOS 80",
@@ -19,6 +22,9 @@ const filmes = [
   },
   {
     titulo: "Rocky Balboa — a série",
+    cartaz: "https://thumb.wikimedia.org/wikipedia/en/thumb/1/18/Rocky_poster.jpg/250px-Rocky_poster.jpg",
+    cartazFonte: "https://en.wikipedia.org/wiki/Rocky",
+    atores: "Sylvester Stallone (Rocky), Talia Shire (Adrian), Carl Weathers (Apollo Creed), Burgess Meredith (Mickey), Burt Young (Paulie) e, na fase Creed, Michael B. Jordan (Adonis Creed)",
     ano: "1976–2006 · Creed 2015–2023",
     tipo: "Série / franquia",
     classificacao: "DRAMA ESPORTIVO · BOXE · ANOS 70/80 · FENÔMENO CULTURAL",
@@ -42,6 +48,9 @@ const filmes = [
   },
   {
     titulo: "Rambo — a série",
+    cartaz: "https://thumb.wikimedia.org/wikipedia/en/thumb/d/d6/First_blood_poster.jpg/250px-First_blood_poster.jpg",
+    cartazFonte: "https://en.wikipedia.org/wiki/First_Blood",
+    atores: "Sylvester Stallone (John Rambo), Richard Crenna (coronel Trautman) e Brian Dennehy (xerife Teasle)",
     ano: "1982–2019",
     tipo: "Série / franquia",
     classificacao: "AÇÃO · GUERRA · ANOS 80 · MARCO DO CINEMA DE AÇÃO",
@@ -61,6 +70,9 @@ const filmes = [
   },
   {
     titulo: "Grease — Nos Tempos da Brilhantina",
+    cartaz: "https://upload.wikimedia.org/wikipedia/en/e/e2/Grease_ver2.jpg",
+    cartazFonte: "https://en.wikipedia.org/wiki/Grease_(film)",
+    atores: "John Travolta (Danny Zuko), Olivia Newton-John (Sandy Olsson), Stockard Channing (Rizzo) e Jeff Conaway (Kenickie)",
     ano: "1978",
     tipo: "Filme",
     classificacao: "MUSICAL · ROMANCE · ANOS 70 · FENÔMENO CULTURAL",
@@ -74,6 +86,9 @@ const filmes = [
   },
   {
     titulo: "Matrix — a série",
+    cartaz: "https://thumb.wikimedia.org/wikipedia/en/thumb/d/db/The_Matrix.png/250px-The_Matrix.png",
+    cartazFonte: "https://en.wikipedia.org/wiki/The_Matrix",
+    atores: "Keanu Reeves (Neo), Laurence Fishburne (Morpheus), Carrie-Anne Moss (Trinity), Hugo Weaving (agente Smith) e Joe Pantoliano (Cypher)",
     ano: "1999–2021",
     tipo: "Série / franquia",
     classificacao: "FICÇÃO CIENTÍFICA · AÇÃO · FIM DOS ANOS 90 · MARCO TÉCNICO E CULTURAL",
@@ -92,6 +107,9 @@ const filmes = [
   },
   {
     titulo: "John Wick — a série",
+    cartaz: "https://thumb.wikimedia.org/wikipedia/en/thumb/9/98/John_Wick_TeaserPoster.jpg/250px-John_Wick_TeaserPoster.jpg",
+    cartazFonte: "https://en.wikipedia.org/wiki/John_Wick_(film)",
+    atores: "Keanu Reeves (John Wick), Ian McShane (Winston), Lance Reddick (Charon), Willem Dafoe (Marcus) e Michael Nyqvist (Viggo Tarasov)",
     ano: "2014–2023",
     tipo: "Série / franquia",
     classificacao: "AÇÃO · NEO-NOIR · ANOS 2010–2020 · MARCO RECENTE DO CINEMA DE AÇÃO",
@@ -131,7 +149,9 @@ export default function Filmes() {
                   <article className="site-page-card" key={filme.titulo}>
                     <small>{filme.classificacao}</small>
                     <h2>{filme.titulo} <span>({filme.ano})</span></h2>
+                    <p><a href={filme.cartazFonte} target="_blank" rel="noreferrer"><img src={filme.cartaz} alt={`Cartaz de ${filme.titulo}`} loading="lazy" style={{ width: "100%", maxWidth: 250, height: "auto", display: "block", margin: "12px 0" }} /></a><small>Cartaz: imagem via <a href={filme.cartazFonte} target="_blank" rel="noreferrer">Wikipédia ↗</a>, direitos dos respectivos estúdios.</small></p>
                     <p><strong>{filme.tipo}.</strong> {filme.ficha}</p>
+                    <p><strong>Principais atores:</strong> {filme.atores}.</p>
                     <p>{filme.sinopse}</p>
                     <p><strong>Por que vale assistir:</strong> {filme.porque}</p>
                     <p>{filme.temas}</p>
