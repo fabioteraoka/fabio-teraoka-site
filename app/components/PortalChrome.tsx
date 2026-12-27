@@ -7,6 +7,7 @@ const navigation = [
   { href: "/projetos", label: "Projetos", key: "projetos" },
   { href: "/pesquisas", label: "Pesquisas", key: "pesquisas" },
   { href: "/receitas", label: "Receitas", key: "receitas" },
+  { href: "/filmes", label: "Filmes", key: "filmes" },
   { href: "/ideias", label: "Ideias", key: "ideias" },
 ];
 
