@@ -345,6 +345,273 @@ const filmes = [
     ordem: null as string[] | null,
   },
 
+  {
+    titulo: "Coração Valente",
+    cartaz: "https://thumb.wikimedia.org/wikipedia/en/thumb/e/e1/Braveheart_film_poster.png/250px-Braveheart_film_poster.png",
+    cartazFonte: "https://en.wikipedia.org/wiki/Braveheart",
+    atores: "Mel Gibson (William Wallace), Sophie Marceau (Isabelle), Patrick McGoohan (rei Eduardo I), Catherine McCormack (Murron) e Angus Macfadyen (Robert the Bruce)",
+    ano: "1995",
+    tipo: "Filme",
+    classificacao: "ÉPICO · GUERRA · DRAMA HISTÓRICO · ANOS 90",
+    ficha: "Direção e protagonismo de Mel Gibson, como William Wallace. Música de James Horner.",
+    sinopse:
+      "Na Escócia do fim do século XIII, dominada pela Inglaterra de Eduardo I, William Wallace volta para casa querendo vida simples e casamento em segredo. A violência dos ingleses contra a família dele transforma o homem pacífico em líder de uma rebelião que arrasta nobres, camponeses e o futuro rei escocês Robert the Bruce.",
+    porque:
+      "Venceu cinco Oscars, incluindo Melhor Filme e Direção, e virou o épico de batalha de referência dos anos 90, mesmo com liberdades históricas conhecidas. Vale pelas batalhas filmadas em escala real, pela trilha de James Horner e pelo grito de liberdade que entrou para a cultura popular.",
+    temas: "Temas: liberdade, vingança, traição e sacrifício. Impacto: referência do épico histórico moderno.",
+    ordem: null as string[] | null,
+  },
+  {
+    titulo: "A Lista de Schindler",
+    cartaz: "https://upload.wikimedia.org/wikipedia/en/3/38/Schindler%27s_List_movie.jpg",
+    cartazFonte: "https://en.wikipedia.org/wiki/Schindler%27s_List",
+    atores: "Liam Neeson (Oskar Schindler), Ben Kingsley (Itzhak Stern), Ralph Fiennes (Amon Göth) e Caroline Goodall (Emilie Schindler)",
+    ano: "1993",
+    tipo: "Filme",
+    classificacao: "DRAMA HISTÓRICO · SEGUNDA GUERRA · HOLOCAUSTO · ANOS 90 · OBRA-PRIMA",
+    ficha: "Direção de Steven Spielberg, filmado em preto e branco na Polônia. Música de John Williams.",
+    sinopse:
+      "Oskar Schindler, industrial alemão e membro do Partido Nazista, chega à Cracóvia ocupada querendo lucrar com a guerra, usando mão de obra judia barata na fábrica dele. Ao testemunhar a perseguição e o extermínio, ele muda de lado por dentro e passa a gastar a fortuna para proteger os trabalhadores, cuja lista de nomes vira a diferença entre viver e morrer.",
+    porque:
+      "Venceu sete Oscars, incluindo Melhor Filme, e é citado entre os maiores filmes já feitos. É o retrato mais conhecido do Holocausto no cinema de ficção, filmado quase como documento, com a menina de casaco vermelho como imagem que ninguém esquece. Filme pesado e necessário.",
+    temas: "Temas: humanidade, culpa, coragem e memória. Impacto: referência histórica e moral do cinema, preservado no registro nacional de filmes dos Estados Unidos.",
+    ordem: null as string[] | null,
+  },
+  {
+    titulo: "Pearl Harbor",
+    cartaz: "https://thumb.wikimedia.org/wikipedia/en/thumb/3/3c/Pearl_harbor_movie_poster.jpg/250px-Pearl_harbor_movie_poster.jpg",
+    cartazFonte: "https://en.wikipedia.org/wiki/Pearl_Harbor_(film)",
+    atores: "Ben Affleck (Rafe), Josh Hartnett (Danny), Kate Beckinsale (Evelyn), Cuba Gooding Jr. (Doris Miller), Jon Voight (presidente Roosevelt) e Alec Baldwin (Jimmy Doolittle)",
+    ano: "2001",
+    tipo: "Filme",
+    classificacao: "GUERRA · ROMANCE · AVIAÇÃO · ANOS 2000 · ESPETÁCULO",
+    ficha: "Direção de Michael Bay, produção de Jerry Bruckheimer. Música de Hans Zimmer.",
+    sinopse:
+      "Rafe e Danny, amigos de infância e pilotos americanos, se apaixonam pela mesma enfermeira, Evelyn, às vésperas da entrada dos Estados Unidos na Segunda Guerra. O ataque japonês a Pearl Harbor, em 7 de dezembro de 1941, coloca os três no centro da tragédia, e a história segue até a resposta americana com o ataque de Doolittle ao Japão.",
+    porque:
+      "Vale pelo espetáculo: a sequência do ataque, com navios, aviões e efeitos práticos e digitais em escala enorme, é das mais impressionantes do cinema de guerra popular. Para quem gosta de aviação, tem P-40, Zero e B-25 em ação. Foi sucesso de bilheteria mundial e venceu Oscar de edição de som.",
+    temas: "Temas: amizade, amor, dever e sacrifício. Impacto: um dos maiores espetáculos de guerra do cinema comercial dos anos 2000.",
+    ordem: null as string[] | null,
+  },
+  {
+    titulo: "E.T. — O Extraterrestre",
+    cartaz: "https://thumb.wikimedia.org/wikipedia/en/thumb/6/66/E_t_the_extra_terrestrial_ver3.jpg/250px-E_t_the_extra_terrestrial_ver3.jpg",
+    cartazFonte: "https://en.wikipedia.org/wiki/E.T._the_Extra-Terrestrial",
+    atores: "Henry Thomas (Elliott), Dee Wallace (Mary), Drew Barrymore (Gertie), Robert MacNaughton (Michael) e Peter Coyote (agente Keys)",
+    ano: "1982",
+    tipo: "Filme",
+    classificacao: "FICÇÃO CIENTÍFICA · FAMÍLIA · AVENTURA · ANOS 80 · CLÁSSICO",
+    ficha: "Direção de Steven Spielberg, roteiro de Melissa Mathison. Música de John Williams.",
+    sinopse:
+      "Um alienígena pequeno e pacífico fica para trás na Terra quando a nave dele foge de agentes do governo. Elliott, menino de dez anos de família separada, o esconde em casa, cria uma ligação com ele e, com o irmão e a irmã, tenta ajudá-lo a telefonar para casa antes que os agentes o capturem.",
+    porque:
+      "Foi a maior bilheteria da história por onze anos e é um dos filmes mais influentes já feitos. Vale pela emoção simples e perfeita: amizade, infância e despedida, com a cena das bicicletas voando diante da lua virando símbolo do cinema. Venceu quatro Oscars.",
+    temas: "Temas: amizade, infância, família e despedida. Impacto: fenômeno cultural mundial e referência do filme família.",
+    ordem: null as string[] | null,
+  },
+  {
+    titulo: "Seven — Os Sete Crimes Capitais",
+    cartaz: "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/b6/Seven-1995.png/250px-Seven-1995.png",
+    cartazFonte: "https://en.wikipedia.org/wiki/Se7en",
+    atores: "Brad Pitt (detetive Mills), Morgan Freeman (detetive Somerset), Gwyneth Paltrow (Tracy) e Kevin Spacey (John Doe)",
+    ano: "1995",
+    tipo: "Filme",
+    classificacao: "SUSPENSE · CRIME · ANOS 90 · MARCO DO GÊNERO",
+    ficha: "Direção de David Fincher. Imagem: logo oficial do filme via Wikipédia (cartaz sem versão estável na fonte).",
+    sinopse:
+      "Numa cidade chuvosa e violenta, o detetive Somerset, a uma semana da aposentadoria, é pareado com o jovem e impulsivo Mills para caçar um assassino que monta cada crime em torno de um dos sete pecados capitais. Quanto mais perto chegam, mais claro fica que o assassino está sempre um passo à frente, e que o plano dele inclui os próprios detetives.",
+    porque:
+      "Marco do suspense policial moderno: clima sombrio, abertura que revolucionou o design de créditos e um final citado entre os mais chocantes do cinema. Relançou a carreira de Fincher e influenciou séries e filmes policiais por décadas. Filme pesado, para assistir sem saber nada além da sinopse.",
+    temas: "Temas: pecado, apatia, justiça e obsessão. Impacto: referência do thriller de serial killer.",
+    ordem: null as string[] | null,
+  },
+  {
+    titulo: "A Vida é Bela",
+    cartaz: "https://thumb.wikimedia.org/wikipedia/en/thumb/7/7c/Vitaebella.jpg/250px-Vitaebella.jpg",
+    cartazFonte: "https://en.wikipedia.org/wiki/Life_Is_Beautiful",
+    atores: "Roberto Benigni (Guido), Nicoletta Braschi (Dora) e Giorgio Cantarini (Giosuè)",
+    ano: "1997",
+    tipo: "Filme italiano",
+    classificacao: "COMÉDIA DRAMÁTICA · SEGUNDA GUERRA · ANOS 90 · CLÁSSICO",
+    ficha: "Escrito, dirigido e protagonizado por Roberto Benigni. Música de Nicola Piovani.",
+    sinopse:
+      "Guido, judeu italiano alegre e imaginativo, conquista Dora com humor e monta família e livraria na Toscana. Anos depois, com a ocupação nazista, Guido e o filho pequeno, Giosuè, são levados para um campo de concentração, e o pai usa a imaginação para convencer o menino de que tudo é um jogo valendo um tanque de prêmio.",
+    porque:
+      "Venceu três Oscars, incluindo Melhor Filme Internacional e Melhor Ator para Benigni, feito raro para atuação em outro idioma. Vale pela mistura corajosa de comédia e tragédia e pela ideia central: um pai protegendo o filho do horror com imaginação e amor. Emociona qualquer geração.",
+    temas: "Temas: amor de pai, imaginação, esperança e sacrifício. Impacto: um dos filmes estrangeiros mais amados do mundo.",
+    ordem: null as string[] | null,
+  },
+  {
+    titulo: "À Espera de um Milagre",
+    cartaz: "https://thumb.wikimedia.org/wikipedia/en/thumb/e/e2/The_Green_Mile_%28movie_poster%29.jpg/250px-The_Green_Mile_%28movie_poster%29.jpg",
+    cartazFonte: "https://en.wikipedia.org/wiki/The_Green_Mile_(film)",
+    atores: "Tom Hanks (Paul Edgecomb), Michael Clarke Duncan (John Coffey), David Morse (Brutus), Bonnie Hunt (Jan) e Sam Rockwell (Wild Bill)",
+    ano: "1999",
+    tipo: "Filme",
+    classificacao: "DRAMA · FANTASIA · PRISÃO · ANOS 90 · CLÁSSICO MODERNO",
+    ficha: "Direção de Frank Darabont, a partir do romance de Stephen King. Com Tom Hanks e Michael Clarke Duncan.",
+    sinopse:
+      "Paul Edgecomb comanda o corredor da morte de uma penitenciária nos anos 30, o chamado Corredor Verde. A chegada de John Coffey, condenado gigante e gentil acusado de um crime terrível, muda a rotina dos guardas: Coffey parece ter um dom de cura, e Paul passa a duvidar da culpa dele enquanto a data da execução se aproxima.",
+    porque:
+      "Do mesmo diretor de Um Sonho de Liberdade, indicado a quatro Oscars, incluindo Melhor Filme. Vale pelas atuações de Hanks e Duncan e por ser um drama longo que não pesa: fala de compaixão, injustiça e do custo de fazer o que o sistema manda. Daqueles que fazem chorar sem vergonha.",
+    temas: "Temas: compaixão, injustiça, fé e pena de morte. Impacto: clássico moderno do drama prisional.",
+    ordem: null as string[] | null,
+  },
+  {
+    titulo: "Cidade de Deus",
+    cartaz: "https://thumb.wikimedia.org/wikipedia/en/thumb/1/10/CidadedeDeus.jpg/250px-CidadedeDeus.jpg",
+    cartazFonte: "https://en.wikipedia.org/wiki/City_of_God_(2002_film)",
+    atores: "Alexandre Rodrigues (Buscapé), Leandro Firmino (Zé Pequeno), Phellipe Haagensen (Bené), Matheus Nachtergaele (Cenoura), Seu Jorge (Mané Galinha) e Alice Braga (Angélica)",
+    ano: "2002",
+    tipo: "Filme brasileiro",
+    classificacao: "CRIME · DRAMA · CINEMA BRASILEIRO · ANOS 2000 · MARCO",
+    ficha: "Direção de Fernando Meirelles, codireção de Kátia Lund, a partir do romance de Paulo Lins. Elenco em grande parte de moradores de favelas.",
+    sinopse:
+      "Buscapé, menino da Cidade de Deus, favela do Rio de Janeiro, sonha ser fotógrafo enquanto cresce cercado pelo tráfico. A história acompanha, dos anos 60 aos 80, a ascensão de Zé Pequeno, de criança assaltante a dono do morro, e a guerra dele com Cenoura e Mané Galinha, contada pelos olhos de quem só quer sair dali com uma câmera.",
+    porque:
+      "Marco do cinema brasileiro: quatro indicações ao Oscar, incluindo Direção, e presença constante nas listas de melhores filmes do século. Vale pela energia, pela montagem e por mostrar a favela sem romantizar nem simplificar. Se correr o bicho pega, se ficar o bicho come.",
+    temas: "Temas: violência, destino, juventude e saída pelo olhar. Impacto: referência mundial do cinema brasileiro contemporâneo.",
+    ordem: null as string[] | null,
+  },
+  {
+    titulo: "Tropa de Elite",
+    cartaz: "https://upload.wikimedia.org/wikipedia/en/d/d7/Elite_Squad.png",
+    cartazFonte: "https://en.wikipedia.org/wiki/Elite_Squad",
+    atores: "Wagner Moura (capitão Nascimento), Caio Junqueira (Neto), André Ramiro (Matias), Maria Ribeiro (Rosane) e Milhem Cortaz (capitão Fábio)",
+    ano: "2007",
+    tipo: "Filme brasileiro",
+    classificacao: "CRIME · AÇÃO · POLICIAL · CINEMA BRASILEIRO · ANOS 2000 · FENÔMENO",
+    ficha: "Direção de José Padilha, a partir do livro Elite da Tropa. Com Wagner Moura como capitão Nascimento.",
+    sinopse:
+      "Rio de Janeiro, 1997: o capitão Nascimento, do BOPE, comanda operações nas favelas para garantir a visita do papa, enquanto procura um substituto para poder cuidar da família. Ao mesmo tempo, os aspirantes Neto e Matias, policiais honestos sufocados pela corrupção do batalhão, tentam entrar para a tropa de elite e descobrem o preço disso.",
+    porque:
+      "Fenômeno cultural brasileiro e vencedor do Urso de Ouro em Berlim. Vale pela tensão, pela narração de Nascimento que entrou para a linguagem do país e pela discussão que provoca até hoje sobre polícia, corrupção e violência. A continuação, de 2010, também fez história de bilheteria.",
+    temas: "Temas: corrupção, dever, violência e sistema. Impacto: um dos filmes brasileiros mais populares e debatidos de todos os tempos.",
+    ordem: [
+      "Tropa de Elite (2007)",
+      "Tropa de Elite 2: O Inimigo Agora é Outro (2010)",
+    ],
+  },
+  {
+    titulo: "Central do Brasil",
+    cartaz: "https://thumb.wikimedia.org/wikipedia/en/thumb/1/12/Central-do-brasil-poster04.jpg/250px-Central-do-brasil-poster04.jpg",
+    cartazFonte: "https://en.wikipedia.org/wiki/Central_Station_(film)",
+    atores: "Fernanda Montenegro (Dora), Vinícius de Oliveira (Josué), Marília Pêra (Irene) e Matheus Nachtergaele (Isaías)",
+    ano: "1998",
+    tipo: "Filme brasileiro",
+    classificacao: "DRAMA · ROAD MOVIE · CINEMA BRASILEIRO · ANOS 90 · CLÁSSICO",
+    ficha: "Direção de Walter Salles. Com Fernanda Montenegro, indicada ao Oscar de Melhor Atriz.",
+    sinopse:
+      "Dora, professora aposentada e amargurada, ganha a vida escrevendo cartas para analfabetos na Central do Brasil, no Rio, e muitas vezes nem as envia. Quando uma cliente morre atropelada deixando o filho Josué, de nove anos, sozinho, Dora reluta, mas acaba viajando com o menino pelo sertão nordestino em busca do pai que ele nunca conheceu.",
+    porque:
+      "Venceu o Urso de Ouro em Berlim e o Globo de Ouro de filme estrangeiro, e Fernanda Montenegro foi a primeira brasileira indicada ao Oscar de Melhor Atriz. Vale pela dupla improvável, pela viagem pelo Brasil profundo e pela emoção contida, sem exagero. Clássico do cinema brasileiro.",
+    temas: "Temas: afeto, busca pelo pai, esperança e recomeço. Impacto: referência do cinema brasileiro no mundo.",
+    ordem: null as string[] | null,
+  },
+  {
+    titulo: "O Auto da Compadecida",
+    cartaz: "https://upload.wikimedia.org/wikipedia/en/d/d1/O_Auto_da_Compadecida.jpg",
+    cartazFonte: "https://en.wikipedia.org/wiki/A_Dog%27s_Will",
+    atores: "Matheus Nachtergaele (João Grilo), Selton Mello (Chicó), Fernanda Montenegro (Nossa Senhora), Marco Nanini (Severino), Denise Fraga (Dora) e Lima Duarte (bispo)",
+    ano: "2000",
+    tipo: "Filme brasileiro",
+    classificacao: "COMÉDIA · FANTASIA · NORDESTE · CINEMA BRASILEIRO · ANOS 2000 · CLÁSSICO POPULAR",
+    ficha: "Direção de Guel Arraes, a partir da peça de Ariano Suassuna. Com Matheus Nachtergaele e Selton Mello.",
+    sinopse:
+      "No sertão nordestino dos anos 30, João Grilo, pobre e esperto, e Chicó, covarde e contador de histórias, sobrevivem de pequenos golpes na cidade de Taperoá, enganando padre, bispo, padeiro e fazendeiro. Quando o cangaceiro Severino invade a cidade, a esperteza dos dois é posta à prova, e o julgamento final fica por conta de Nossa Senhora, a Compadecida.",
+    porque:
+      "Um dos filmes brasileiros mais amados pelo público, com falas que viraram patrimônio popular: não sei, só sei que foi assim. Vale pelo texto de Suassuna, pelo elenco perfeito e por misturar humor, fé e crítica social sem perder a leveza. Ganhou continuação em 2024 com a dupla original.",
+    temas: "Temas: esperteza do pobre, fé, justiça e compaixão. Impacto: clássico popular do cinema brasileiro.",
+    ordem: null as string[] | null,
+  },
+  {
+    titulo: "O Rei Leão",
+    cartaz: "https://upload.wikimedia.org/wikipedia/en/3/3d/The_Lion_King_poster.jpg",
+    cartazFonte: "https://en.wikipedia.org/wiki/The_Lion_King",
+    atores: "Vozes originais: Matthew Broderick (Simba), James Earl Jones (Mufasa), Jeremy Irons (Scar), Nathan Lane (Timão), Ernie Sabella (Pumba) e Moira Kelly (Nala)",
+    ano: "1994",
+    tipo: "Animação",
+    classificacao: "ANIMAÇÃO · MUSICAL · FAMÍLIA · ANOS 90 · CLÁSSICO",
+    ficha: "Direção de Roger Allers e Rob Minkoff, da Disney. Canções de Elton John e Tim Rice, música de Hans Zimmer.",
+    sinopse:
+      "Simba, filhote herdeiro do trono da Pedra do Reino, perde o pai, Mufasa, numa armadilha do tio Scar, que o faz acreditar ser culpado e o expulsa. Criado longe de casa por Timão e Pumba, no lema hakuna matata, Simba cresce fugindo do passado, até ser chamado a voltar e enfrentar Scar para retomar o lugar dele no ciclo da vida.",
+    porque:
+      "Maior bilheteria de 1994 e, por anos, a animação mais lucrativa da história, com dois Oscars. Vale pelas canções, pela emoção e por tratar perda e responsabilidade de um jeito que criança entende e adulto sente. Virou musical de palco, franquia e referência de animação tradicional.",
+    temas: "Temas: perda, culpa, responsabilidade e ciclo da vida. Impacto: um dos maiores clássicos da animação.",
+    ordem: null as string[] | null,
+  },
+  {
+    titulo: "Toy Story",
+    cartaz: "https://upload.wikimedia.org/wikipedia/en/1/13/Toy_Story.jpg",
+    cartazFonte: "https://en.wikipedia.org/wiki/Toy_Story",
+    atores: "Vozes originais: Tom Hanks (Woody), Tim Allen (Buzz Lightyear), Annie Potts (Betty), Don Rickles (Sr. Cabeça de Batata) e Wallace Shawn (Rex)",
+    ano: "1995",
+    tipo: "Animação (série)",
+    classificacao: "ANIMAÇÃO · AVENTURA · COMÉDIA · ANOS 90 · MARCO TÉCNICO",
+    ficha: "Direção de John Lasseter, primeiro longa da Pixar e primeiro longa totalmente animado por computador.",
+    sinopse:
+      "No quarto de Andy, os brinquedos ganham vida quando ninguém olha. Woody, caubói de corda e brinquedo favorito, vê o posto ameaçado pela chegada de Buzz Lightyear, boneco espacial cheio de luzes e sons que acredita ser um patrulheiro de verdade. A rivalidade dos dois acaba jogando ambos para fora de casa, e eles precisam voltar juntos antes da mudança da família.",
+    porque:
+      "Marco técnico e artístico: provou que animação por computador podia ter coração, roteiro e humor para todas as idades, e lançou a Pixar. Vale pela dupla Woody e Buzz e por falar de ciúme, amizade e medo de ser substituído. As continuações mantiveram o nível raro.",
+    temas: "Temas: amizade, ciúme, identidade e crescimento. Impacto: revolucionou a animação e criou uma das franquias mais queridas do cinema.",
+    ordem: [
+      "Toy Story (1995)",
+      "Toy Story 2 (1999)",
+      "Toy Story 3 (2010)",
+      "Toy Story 4 (2019)",
+    ],
+  },
+  {
+    titulo: "Procurando Nemo",
+    cartaz: "https://thumb.wikimedia.org/wikipedia/en/thumb/2/29/Finding_Nemo.jpg/250px-Finding_Nemo.jpg",
+    cartazFonte: "https://en.wikipedia.org/wiki/Finding_Nemo",
+    atores: "Vozes originais: Albert Brooks (Marlin), Ellen DeGeneres (Dory), Alexander Gould (Nemo), Willem Dafoe (Gill) e Geoffrey Rush (Nigel)",
+    ano: "2003",
+    tipo: "Animação",
+    classificacao: "ANIMAÇÃO · AVENTURA · FAMÍLIA · ANOS 2000 · CLÁSSICO PIXAR",
+    ficha: "Direção de Andrew Stanton, da Pixar. Venceu o Oscar de Melhor Animação.",
+    sinopse:
+      "Marlin, peixe-palhaço medroso e superprotetor depois de perder a família, vê o único filho, Nemo, ser capturado por mergulhadores na Grande Barreira de Corais. Para resgatá-lo até Sydney, Marlin atravessa o oceano ao lado de Dory, peixinha azul com perda de memória recente, enfrentando tubarões, águas-vivas e o próprio medo.",
+    porque:
+      "Foi a animação de maior bilheteria da época e o primeiro Oscar de animação da Pixar e da Disney. Vale pelo visual do oceano, pelo humor e pela história de pai aprendendo a soltar o filho. Continue a nadar virou lema de muita gente.",
+    temas: "Temas: paternidade, medo, confiança e autonomia. Impacto: referência da animação moderna e fenômeno de público.",
+    ordem: null as string[] | null,
+  },
+  {
+    titulo: "Up: Altas Aventuras",
+    cartaz: "https://upload.wikimedia.org/wikipedia/en/0/05/Up_%282009_film%29.jpg",
+    cartazFonte: "https://en.wikipedia.org/wiki/Up_(2009_film)",
+    atores: "Vozes originais: Ed Asner (Carl Fredricksen), Jordan Nagai (Russell), Christopher Plummer (Charles Muntz) e Bob Peterson (Dug)",
+    ano: "2009",
+    tipo: "Animação",
+    classificacao: "ANIMAÇÃO · AVENTURA · DRAMA · ANOS 2000 · CLÁSSICO PIXAR",
+    ficha: "Direção de Pete Docter, da Pixar. Indicado ao Oscar de Melhor Filme, feito raro para animação.",
+    sinopse:
+      "Carl Fredricksen, viúvo rabugento de quase 80 anos, amarra milhares de balões à casa para voar até as Cataratas do Paraíso, na Venezuela, cumprindo a promessa feita à esposa Ellie. O plano ganha um passageiro inesperado: Russell, escoteiro falante de oito anos. No caminho, entram um cachorro que fala por coleira tradutora e uma ave rara perseguida pelo ídolo de infância de Carl.",
+    porque:
+      "Venceu dois Oscars e é citado entre as maiores animações já feitas, muito pela sequência inicial que resume uma vida inteira em minutos, sem diálogo. Vale pelo equilíbrio de aventura, humor e luto, e pela ideia de que nunca é tarde para uma nova aventura.",
+    temas: "Temas: luto, promessa, amizade entre gerações e recomeço. Impacto: referência emocional da animação moderna.",
+    ordem: null as string[] | null,
+  },
+  {
+    titulo: "Divertida Mente",
+    cartaz: "https://upload.wikimedia.org/wikipedia/en/0/0a/Inside_Out_%282015_film%29_poster.jpg",
+    cartazFonte: "https://en.wikipedia.org/wiki/Inside_Out_(2015_film)",
+    atores: "Vozes originais: Amy Poehler (Alegria), Phyllis Smith (Tristeza), Bill Hader (Medo), Lewis Black (Raiva), Mindy Kaling (Nojinho) e Kaitlyn Dias (Riley)",
+    ano: "2015",
+    tipo: "Animação",
+    classificacao: "ANIMAÇÃO · DRAMA · FAMÍLIA · ANOS 2010 · CLÁSSICO PIXAR",
+    ficha: "Direção de Pete Docter, da Pixar, com consultoria de psicólogos e neurocientistas. Venceu o Oscar de Melhor Animação.",
+    sinopse:
+      "Dentro da cabeça de Riley, menina de onze anos que se muda de cidade com a família, cinco emoções comandam o painel de controle: Alegria, Tristeza, Medo, Raiva e Nojinho. Quando Alegria e Tristeza se perdem na memória de longo prazo, Riley fica sem as duas justamente na fase mais difícil da mudança, e as emoções precisam aprender o papel de cada uma.",
+    porque:
+      "Uma das ideias mais originais da Pixar: transformar a mente numa cidade e mostrar, para criança e adulto, que tristeza também tem função. Vale pela inteligência do roteiro, pelo Bing Bong e por ajudar a conversar sobre emoções em família. Ganhou continuação em 2024.",
+    temas: "Temas: emoções, mudança, crescimento e memória. Impacto: referência de animação que fala de psicologia sem simplificar.",
+    ordem: [
+      "Divertida Mente (2015)",
+      "Divertida Mente 2 (2024)",
+    ],
+  },
 ];
 
 export default function Filmes() {
